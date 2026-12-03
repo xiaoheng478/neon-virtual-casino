@@ -1773,7 +1773,8 @@
                 day: 1,
                 dayTarget: 0,
                 dayStartBalance: INITIAL_BALANCE,
-                dayDeadline: 0
+                dayDeadline: 0,
+                dayRemainMs: 0
             };
 
             function saveState() {
@@ -1993,7 +1994,8 @@
                     day: 1,
                     dayTarget: isSurv ? DAY1_TARGET : 0,
                     dayStartBalance: INITIAL_BALANCE,
-                    dayDeadline: isSurv ? Date.now() + DAY_SECONDS * 1000 : 0
+                    dayDeadline: isSurv ? Date.now() + DAY_SECONDS * 1000 : 0,
+                    dayRemainMs: 0
                 };
                 minesActive = false;
                 minesPos = 0;
@@ -2968,7 +2970,8 @@
                     day: 1,
                     dayTarget: isSurvival ? DAY1_TARGET : 0,
                     dayStartBalance: INITIAL_BALANCE,
-                    dayDeadline: isSurvival ? Date.now() + DAY_SECONDS * 1000 : 0
+                    dayDeadline: isSurvival ? Date.now() + DAY_SECONDS * 1000 : 0,
+                    dayRemainMs: 0
                 };
                 minesActive = false;
                 minesPos = 0;
@@ -3181,14 +3184,17 @@
                     return;
                 }
                 hud.classList.remove("hidden");
-                const left = Math.max(0, (state.dayDeadline || 0) - Date.now());
+                const paused = !state.dayDeadline && (state.dayRemainMs || 0) > 0;
+                const left = state.dayDeadline
+                    ? Math.max(0, state.dayDeadline - Date.now())
+                    : Math.max(0, state.dayRemainMs || 0);
                 const mm = String(Math.floor(left / 60000)).padStart(2, "0");
                 const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
                 document.getElementById("shDay").textContent = state.day || 1;
                 document.getElementById("shTarget").textContent = Math.floor(state.dayTarget || DAY1_TARGET).toLocaleString();
                 const t = document.getElementById("shTimer");
-                t.textContent = `${mm}:${ss}`;
-                t.style.color = left <= 60000 ? "#fb7185" : "#fbbf24";
+                t.textContent = paused ? `⏸ ${mm}:${ss}` : `${mm}:${ss}`;
+                t.style.color = paused ? "#94a3b8" : (left <= 60000 ? "#fb7185" : "#fbbf24");
                 const startBal = state.dayStartBalance || INITIAL_BALANCE;
                 const span = Math.max(1, (state.dayTarget || DAY1_TARGET) - startBal);
                 const pct = Math.max(0, Math.min(100, ((state.balance - startBal) / span) * 100));
@@ -3218,17 +3224,47 @@
                 }
             }
 
+            function isOnTable() {
+                const app = document.getElementById("appRoot");
+                const ov = document.getElementById("startOverlay");
+                return !!app && !app.classList.contains("pre-start") && !!ov && ov.classList.contains("hidden");
+            }
+
+            function pauseSurvivalClock() {
+                if (state.mode !== "survival" || state.survivalEnded) return 0;
+                if (state.dayDeadline) {
+                    state.dayRemainMs = Math.max(0, state.dayDeadline - Date.now());
+                    state.dayDeadline = 0;
+                    saveState();
+                }
+                return state.dayRemainMs || 0;
+            }
+
+            function resumeSurvivalClock() {
+                if (state.mode !== "survival" || state.survivalEnded) return;
+                if (state.dayDeadline) return;
+                const remain = (state.dayRemainMs && state.dayRemainMs > 0) ? state.dayRemainMs : DAY_SECONDS * 1000;
+                state.dayDeadline = Date.now() + remain;
+                state.dayRemainMs = 0;
+                saveState();
+                renderSurvivalHud();
+            }
+
             function tickSurvival() {
                 if (state.mode !== "survival" || state.survivalEnded) {
                     renderSurvivalHud();
                     return;
                 }
-                renderSurvivalHud();
-                if (!state.dayDeadline) {
-                    state.dayDeadline = Date.now() + DAY_SECONDS * 1000;
-                    saveState();
+                if (!isOnTable()) {
+                    pauseSurvivalClock();
+                    renderSurvivalHud();
                     return;
                 }
+                if (!state.dayDeadline) {
+                    resumeSurvivalClock();
+                    return;
+                }
+                renderSurvivalHud();
                 if (Date.now() >= state.dayDeadline) endSurvivalDay();
             }
 
@@ -3261,7 +3297,7 @@
                 if (state.mode === "survival") {
                     parts.push(`第 ${state.day || 1} 天 · 目标 ${Math.floor(state.dayTarget || DAY1_TARGET).toLocaleString()} 币`);
                 }
-                const left = Math.max(0, (state.dayDeadline || 0) - Date.now());
+                const left = state.dayDeadline ? Math.max(0, state.dayDeadline - Date.now()) : (state.dayRemainMs || 0);
                 if (state.mode === "survival" && left > 0) {
                     const mm = String(Math.floor(left / 60000)).padStart(2, "0");
                     const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
@@ -3272,6 +3308,7 @@
 
             function backToHome(wipe) {
                 settleMinesForHome();
+                pauseSurvivalClock();
                 closeModal("homeMenuModal");
                 if (wipe) {
                     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
@@ -3314,7 +3351,8 @@
                 if (app) app.classList.remove("pre-start");
                 updateAllUI();
                 updateResumeCard();
-                setTicker("已回到牌桌，继续这一局！", "#34d399");
+                resumeSurvivalClock();
+                setTicker("已回到牌桌，继续这一局（生存计时继续走）。", "#34d399");
             }
 
             function bindAllEvents() {
@@ -3468,6 +3506,14 @@
             renderMinesTrack(false);
             updateAllUI();
             setInterval(tickSurvival, 1000);
+            document.addEventListener("visibilitychange", () => {
+                if (document.hidden) {
+                    pauseSurvivalClock();
+                } else if (isOnTable()) {
+                    resumeSurvivalClock();
+                }
+            });
+            window.addEventListener("pagehide", () => pauseSurvivalClock());
             setTimeout(() => {
                 const app = document.getElementById("appRoot");
                 const ov = document.getElementById("startOverlay");
@@ -3481,17 +3527,16 @@
                 updateAllUI();
                 openStartScreen(false);
             } else {
-                document.getElementById("startOverlay").classList.add("hidden");
-                const app0 = document.getElementById("appRoot");
-                if (app0) app0.classList.remove("pre-start");
-                if (state.mode === "survival" && !state.survivalEnded && !state.dayDeadline) {
-                    state.day = state.day || 1;
-                    state.dayTarget = state.dayTarget || DAY1_TARGET;
-                    state.dayDeadline = Date.now() + DAY_SECONDS * 1000;
-                    saveState();
+                if (state.mode === "survival" && !state.survivalEnded) {
+                    if (!state.dayTarget) state.dayTarget = DAY1_TARGET;
+                    if (!state.day || state.day < 1) state.day = 1;
+                    if (!state.dayDeadline && !state.dayRemainMs) state.dayRemainMs = DAY_SECONDS * 1000;
                 }
+                openStartScreen(false);
+                pauseSurvivalClock();
                 updateModeBadge();
                 updateAllUI();
+                setTicker("检测到存档，计时已暂停。点「继续游戏」回到牌桌。", "#38bdf8");
             }
         })();
     </script>
