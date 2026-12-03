@@ -1081,6 +1081,19 @@
         .mode-desc { font-size: 11.5px; color: #94a3b8; margin-top: 6px; line-height: 1.6; }
         .mode-list { margin: 8px 0 0; padding-left: 16px; font-size: 11.5px; color: #cbd5e1; line-height: 1.85; }
         .mode-list li::marker { color: #38bdf8; }
+        @media (max-width: 640px) {
+            .start-box { padding: 18px 14px; }
+            .start-title { font-size: 22px; }
+            .mode-card { padding: 14px 12px; }
+            .mode-name { font-size: 15.5px; }
+            .mode-list { font-size: 11px; }
+            .start-note { font-size: 10.5px; }
+            .mines-track { gap: 5px; padding: 10px 2px; }
+            .mine-step { width: 46px; min-width: 42px; border-radius: 12px; }
+            .mine-step .step-icon { font-size: 17px; }
+            .survival-hud { gap: 8px; padding: 10px; }
+            .sh-item { font-size: 11.5px; }
+        }
         .start-note { margin-top: 16px; font-size: 11.5px; color: #64748b; text-align: center; line-height: 1.8; }
         .gameover-stats {
             margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
@@ -3303,6 +3316,13 @@ function bindAllEvents() {
             renderMinesTrack(false);
             updateAllUI();
             setInterval(tickSurvival, 1000);
+            setTimeout(() => {
+                const app = document.getElementById("appRoot");
+                const ov = document.getElementById("startOverlay");
+                if (app && ov && app.classList.contains("pre-start") && ov.classList.contains("hidden")) {
+                    openStartScreen(false);
+                }
+            }, 500);
             if (!state.mode) {
                 state.balance = INITIAL_BALANCE;
                 state.debt = 0;
@@ -3310,7 +3330,16 @@ function bindAllEvents() {
                 openStartScreen(false);
             } else {
                 document.getElementById("startOverlay").classList.add("hidden");
+                const app0 = document.getElementById("appRoot");
+                if (app0) app0.classList.remove("pre-start");
+                if (state.mode === "survival" && !state.survivalEnded && !state.dayDeadline) {
+                    state.day = state.day || 1;
+                    state.dayTarget = state.dayTarget || DAY1_TARGET;
+                    state.dayDeadline = Date.now() + DAY_SECONDS * 1000;
+                    saveState();
+                }
                 updateModeBadge();
+                updateAllUI();
             }
         })();
     </script>
