@@ -1189,6 +1189,35 @@
             .start-title { font-size: 20px; }
             .mode-desc, .mode-list { font-size: 11px; }
         }
+        /* ===== 全局竖屏锁定：宽屏/横屏一律按手机竖屏单列排版 ===== */
+        html, body { overflow-x: hidden; max-width: 100%; }
+        body { -webkit-text-size-adjust: 100%; }
+        .container { max-width: 460px !important; margin: 0 auto !important; padding: 10px 10px 96px !important; }
+        .main-grid { grid-template-columns: 1fr !important; }
+        .game-tabs { grid-template-columns: repeat(2, 1fr) !important; }
+        .wheel-layout, .plinko-layout { grid-template-columns: 1fr !important; }
+        .horse-cards { grid-template-columns: repeat(2, 1fr) !important; }
+        .paytable-panel { grid-template-columns: repeat(2, 1fr) !important; }
+        .wheel-sectors-grid { grid-template-columns: repeat(2, 1fr) !important; }
+        .top-header { flex-direction: column; align-items: stretch; }
+        .top-header .header-actions { flex-wrap: wrap; }
+        .winrate-panel {
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 14px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .winrate-panel .wr-title { font-size: 12px; font-weight: 800; color: #fcd34d; }
+        .winrate-panel .wr-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .wr-btn {
+            padding: 9px 4px; border-radius: 9px; font-size: 12.5px; font-weight: 800; cursor: pointer;
+            background: #131c31; color: #94a3b8; border: 1px solid #1e293b;
+        }
+        .wr-btn.active { background: linear-gradient(135deg, #fbbf24, #ea580c); color: #1a1206; border-color: #fbbf24; }
     </style>
 </head>
 <body>
@@ -1279,6 +1308,15 @@
 
         <div class="main-grid">
             <div>
+                <div id="winRatePanel" class="winrate-panel hidden">
+                    <div class="wr-title">🎛 自由模式 · 自定义中奖率（生存模式锁定为真实赌场水平）</div>
+                    <div class="wr-btns">
+                        <button class="wr-btn active" data-wr="0">默认</button>
+                        <button class="wr-btn" data-wr="0.5">50%</button>
+                        <button class="wr-btn" data-wr="0.8">80%</button>
+                        <button class="wr-btn" data-wr="1">100%</button>
+                    </div>
+                </div>
                 <nav class="game-tabs">
                     <button class="tab-btn active" data-tab="slot">🎰 经典老虎机</button>
                     <button class="tab-btn" data-tab="wheel">🎡 幸运大转盘</button>
@@ -1607,7 +1645,7 @@
                     <strong id="modalDebtText" style="color:#fb7185; font-size:16px;">0</strong>
                 </div>
                 <p style="font-size:12px; color:#fcd34d; border-top:1px solid #1e293b; padding-top:8px;">
-                    ⚠️ 借贷规则：借入资金立即到账，并按 <strong>10% 计息</strong>累加至银行负债（如借 500 币，负债增加 550 币）。
+                    ⚠️ 借贷规则：单笔可贷 = 当前余额（本金）的 <strong>80%</strong>，并按 <strong>10% 计息</strong>累加至银行负债（如借 500 币，负债增加 550 币）。自由模式借款次数不限，生存模式一次只能借一笔。
                 </p>
             </div>
 
@@ -1817,7 +1855,8 @@
                 dayTarget: 0,
                 dayStartBalance: INITIAL_BALANCE,
                 dayDeadline: 0,
-                dayRemainMs: 0
+                dayRemainMs: 0,
+                freeWinRate: 0
             };
 
             function saveState() {
@@ -1835,6 +1874,7 @@
                             state = Object.assign({}, state, parsed);
                             if (!Array.isArray(state.lentContracts)) state.lentContracts = [];
                             if (!Array.isArray(state.history)) state.history = [];
+                            if (typeof state.freeWinRate !== "number") state.freeWinRate = 0;
                         }
                     }
                 } catch (e) {}
@@ -1880,6 +1920,7 @@
             }
 
             function updateAllUI() {
+                applyWinRateUI();
                 document.getElementById("balanceDisplay").textContent = Math.floor(state.balance).toLocaleString();
                 document.getElementById("debtDisplay").textContent = Math.floor(state.debt).toLocaleString();
 
@@ -1950,11 +1991,26 @@
                 if (el) el.classList.add("hidden");
             }
 
-            function survivalLoanCap() {
-                if (state.mode !== "survival") return Infinity;
-                const cap = Math.floor(state.balance * 0.1);
-                if (state.balance < 100) return Math.max(100, cap);
+            // 可贷额度 = 本金的 80%（余额低于 100 时给 100 紧急额度）
+            function loanCap() {
+                const cap = Math.floor(state.balance * 0.8);
+                if (cap < 100) return 100;
                 return cap;
+            }
+
+            // 自由模式自定义中奖率：0 = 默认（真实赌场口径）
+            function freeWinRate() {
+                if (state.mode !== "free") return 0;
+                const v = Number(state.freeWinRate) || 0;
+                return v > 0 ? v : 0;
+            }
+
+            function applyWinRateUI() {
+                const panel = document.getElementById("winRatePanel");
+                if (panel) panel.classList.toggle("hidden", state.mode !== "free");
+                document.querySelectorAll(".wr-btn").forEach(b => {
+                    b.classList.toggle("active", Number(b.dataset.wr) === (Number(state.freeWinRate) || 0));
+                });
             }
 
             function openLoanModal() {
@@ -1963,14 +2019,14 @@
                 const availEl = document.getElementById("loanAvailableText");
                 const amountInput = document.getElementById("loanAmountInput");
                 const loanBtn = document.getElementById("confirmLoanBtn");
-                const hasDebt = state.debt > 0.5;
-                const cap = state.mode === "survival" ? survivalLoanCap() : Math.max(1, Math.floor(state.balance * 2) + 500);
-                if (availEl) availEl.textContent = hasDebt ? "0（有未还清的贷款）" : (state.mode === "survival" ? cap.toLocaleString() : "不限");
+                const hasDebt = state.mode === "survival" && state.debt > 0.5;
+                const cap = loanCap();
+                if (availEl) availEl.textContent = hasDebt ? "0（有未还清的贷款）" : cap.toLocaleString() + " 币";
                 if (amountInput) {
                     amountInput.disabled = hasDebt;
                     if (!hasDebt) {
-                        amountInput.value = state.mode === "survival" ? cap : Math.max(100, state.balance);
-                        amountInput.max = state.mode === "survival" ? cap : 100000;
+                        amountInput.value = cap;
+                        amountInput.max = cap;
                     }
                 }
                 if (loanBtn) {
@@ -1980,23 +2036,23 @@
                 const capEl = document.getElementById("loanCapInfo");
                 if (capEl && hasDebt) {
                     capEl.style.color = "#fb7185";
-                    capEl.innerHTML = `⚠️ 一次只能借一笔：当前还有 <strong>${Math.floor(state.debt).toLocaleString()}</strong> 币负债未还清，还清后才能再借。`;
+                    capEl.innerHTML = `⚠️ 生存模式一次只能借一笔：当前还有 <strong>${Math.floor(state.debt).toLocaleString()}</strong> 币负债未还清，还清后才能再借。`;
                 } else if (capEl) {
+                    const capNow = loanCap();
                     if (state.mode === "survival") {
-                        const cap = survivalLoanCap();
                         capEl.style.color = "#fb7185";
-                        capEl.innerHTML = `💀 生存模式额度：最多可借 <strong>${cap.toLocaleString()}</strong> 币（余额的 10%；余额低于 100 时按最低 100 的紧急额度发放），超出部分自动按额度发放。`;
+                        capEl.innerHTML = `💀 生存模式：最多可借 <strong>${capNow.toLocaleString()}</strong> 币（余额的 80%，不足 100 时按 100 发放），一次只能借一笔。`;
                     } else {
                         capEl.style.color = "#34d399";
-                        capEl.innerHTML = `🎲 自由模式：额度不限，借多少就加多少负债（含 10% 利息）。`;
+                        capEl.innerHTML = `🎲 自由模式：最多可借 <strong>${capNow.toLocaleString()}</strong> 币（余额的 80%），<strong>借款次数不限</strong>，每笔按 10% 计息。`;
                     }
                 }
                 openModal("loanModal");
             }
 
             function takeBankLoan(amount) {
-                if (state.debt > 0.5) {
-                    setTicker(`一次只能借一笔：先把当前 ${Math.floor(state.debt).toLocaleString()} 币负债还清再借。`, "#fb7185");
+                if (state.mode === "survival" && state.debt > 0.5) {
+                    setTicker(`生存模式一次只能借一笔：先把当前 ${Math.floor(state.debt).toLocaleString()} 币负债还清再借。`, "#fb7185");
                     return;
                 }
                 if (amount === undefined || isNaN(amount)) {
@@ -2007,16 +2063,10 @@
                     setTicker("请先填写要借的金额。", "#fb7185");
                     return;
                 }
-                if (state.mode === "survival") {
-                    const cap = survivalLoanCap();
-                    if (cap < 1) {
-                        setTicker(`生存模式额度不足 1 币，无法借款。`, "#fb7185");
-                        return;
-                    }
-                    if (amount > cap) {
-                        amount = cap;
-                        setTicker(`生存模式单笔额度上限为余额的 10%，本笔按 ${amount.toLocaleString()} 币发放。`, "#fbbf24");
-                    }
+                const cap = loanCap();
+                if (amount > cap) {
+                    amount = cap;
+                    setTicker(`单笔可贷额度为余额的 80%，本笔按 ${amount.toLocaleString()} 币发放。`, "#fbbf24");
                 }
                 const interest = Math.round(amount * 0.1);
                 const totalAddDebt = amount + interest;
@@ -2415,9 +2465,16 @@
                 }, 70);
 
                 // 每局随机浮动：三连概率与两连概率都随机
-                // 真实老虎机中奖率约 25%，这里放宽 20% → 每局中奖约 30%（三连 3.4% / 两连 26.6%），返奖率约 97%
-                const p3 = 0.034 * rnd(0.85, 1.15);
-                const pPair = 0.266 * rnd(0.9, 1.1);
+                // 自由模式选了自定义中奖率就按它出奖；否则按真实赌场口径（约 30% 出奖）
+                const wrSlot = freeWinRate();
+                let p3, pPair;
+                if (wrSlot > 0) {
+                    p3 = Math.min(wrSlot, wrSlot * 0.113);
+                    pPair = Math.max(0, wrSlot - p3);
+                } else {
+                    p3 = 0.034 * rnd(0.85, 1.15);
+                    pPair = 0.266 * rnd(0.9, 1.1);
+                }
                 const roll = Math.random();
                 let res = [];
                 if (roll < p3) {
@@ -2574,8 +2631,13 @@
                 statusEl.textContent = "🎡 轮盘高速飞转中... 锁定高倍大奖！";
                 statusEl.style.color = "#fbbf24";
 
-                // 每局随机化各扇区权重（等同胜率浮动）
-                const wts = WHEEL_ITEMS.map(it => it.weight * rnd(0.55, 1.6));
+                // 每局随机化各扇区权重（等同胜率浮动）；自由模式选了中奖率则按目标重排
+                const wrWheel = freeWinRate();
+                const winRatio = [16, 10, 3, 7, 3, 1.5, 0.2];
+                const winRatioSum = 39.7;
+                const wts = wrWheel > 0
+                    ? WHEEL_ITEMS.map((it, i) => i === 0 ? (1 - wrWheel) * 100 : (wrWheel * 100) * winRatio[i - 1] / winRatioSum)
+                    : WHEEL_ITEMS.map(it => it.weight * rnd(0.55, 1.6));
                 const totalW = wts.reduce((sum, x) => sum + x, 0);
                 let rand = Math.random() * totalW;
                 let winIdx = 0;
@@ -2732,6 +2794,8 @@
                 const chosen = HORSES.find(h => h.id === selectedHorseId);
                 const raceOdds = round2(jit(chosen.odds, 0.25));
                 const speedJitter = HORSES.map(() => rnd(0.9, 1.1));
+                const wrHorse = freeWinRate();
+                const wantWin = wrHorse > 0 ? (Math.random() < wrHorse) : null;
                 state.balance -= bet;
                 state.totalSpins += 1;
                 updateAllUI();
@@ -2748,9 +2812,14 @@
 
                     HORSES.forEach((h, i) => {
                         // 纯速度竞速：步长 = 马速 × 随机步频 × 赛前抖动 × 冲刺加成，谁先到 100 谁赢
+                        const isPick = h.id === chosen.id;
                         const nitro = Math.random() < 0.12;
-                        const step = (Math.random() * 1.7 + 0.5) * h.speed * speedJitter[i] * (nitro ? 1.75 : 1);
-                        pos[i] = Math.min(100, pos[i] + step);
+                        const speedMul = (wantWin === null) ? 1 : (wantWin ? (isPick ? 1.06 : 1) : (isPick ? 0.94 : 1));
+                        const step = (Math.random() * 1.7 + 0.5) * h.speed * speedJitter[i] * speedMul * (nitro ? 1.75 : 1);
+                        let limit = 100;
+                        if (wantWin === true && !isPick) limit = 96;
+                        if (wantWin === false && isPick) limit = 95;
+                        pos[i] = Math.min(limit, pos[i] + step);
 
                         const nitroEl = document.getElementById(`horseNitro_${i}`);
                         if (nitro && pos[i] < 98) nitroEl.classList.remove("hidden");
@@ -2860,14 +2929,27 @@
 
                 const canvas = document.getElementById("plinkoCanvas");
                 const W = canvas ? canvas.width : 420;
+                const wrPlinko = freeWinRate();
+                const slotGap = 40;
+                const slotStartX = (W - PLINKO_SLOTS.length * slotGap) / 2;
                 for (let i = 0; i < count; i++) {
                     setTimeout(() => {
+                        let tx = null;
+                        if (wrPlinko > 0) {
+                            const winIdxes = [], loseIdxes = [];
+                            PLINKO_SLOTS.forEach((m, idx) => { (m > 1 ? winIdxes : loseIdxes).push(idx); });
+                            const want = Math.random() < wrPlinko;
+                            const pool = want ? winIdxes : loseIdxes;
+                            const idx = pool[Math.floor(Math.random() * pool.length)];
+                            tx = slotStartX + idx * slotGap + slotGap / 2;
+                        }
                         balls.push({
                             x: W / 2 + (Math.random() - 0.5) * 18,
                             y: 22,
                             vx: (Math.random() - 0.5) * 2.2,
                             vy: 1.5,
                             r: 6.5,
+                            tx: tx,
                             bet: plinkoBet
                         });
                         document.getElementById("activeBallsCount").textContent = balls.length;
@@ -2931,11 +3013,25 @@
                 for (let i = balls.length - 1; i >= 0; i--) {
                     const b = balls[i];
                     b.vy += 0.24;
+                    if (b.tx !== null && b.tx !== undefined) {
+                        b.vx += (b.tx - b.x) * 0.006;
+                        b.vx = Math.max(-7, Math.min(7, b.vx));
+                    }
                     b.x += b.vx;
                     b.y += b.vy;
 
                     if (b.x < 18) { b.x = 18; b.vx = Math.abs(b.vx) * 0.7; }
                     if (b.x > W - 18) { b.x = W - 18; b.vx = -Math.abs(b.vx) * 0.7; }
+
+                    // 自定义中奖率时，接近槽位前平滑滑向目标槽，最后一刻对齐，保证结果和视觉一致
+                    if (b.tx !== null && b.tx !== undefined) {
+                        if (b.y > slotY - 85) {
+                            b.vx = Math.max(-13, Math.min(13, (b.tx - b.x) / 6));
+                        }
+                        if (b.y > slotY - 10) {
+                            b.x = b.tx;
+                        }
+                    }
 
                     for (const p of pegs) {
                         const dx = b.x - p.x;
@@ -3177,15 +3273,37 @@
                 minesPos = 0;
                 minesBoomStep = -1;
                 minesMineIdx = [];
-                const pool = [];
-                for (let i = 0; i < MINES_STEPS; i++) pool.push(i);
-                for (let k = 0; k < MINES_COUNT; k++) {
-                    const pick = Math.floor(Math.random() * pool.length);
-                    minesMineIdx.push(pool.splice(pick, 1)[0]);
+                const wrMines = freeWinRate();
+                if (wrMines >= 0.999) {
+                    // 100% 中奖率：整条路不埋雷，走到第 5 格收手必赚
+                } else if (wrMines > 0) {
+                    // 目标中奖率 p：让"安全走过 k 格"的概率正好等于 p^k
+                    const probs = [];
+                    let prev = 1;
+                    for (let j = 1; j <= MINES_STEPS; j++) {
+                        const cur = Math.pow(wrMines, j);
+                        probs.push(j === MINES_STEPS ? prev : prev - cur);
+                        prev = cur;
+                    }
+                    let r = Math.random(), idx = MINES_STEPS - 1;
+                    for (let j = 0; j < probs.length; j++) {
+                        if (r < probs[j]) { idx = j; break; }
+                        r -= probs[j];
+                    }
+                    minesMineIdx.push(idx);
+                } else {
+                    const pool = [];
+                    for (let i = 0; i < MINES_STEPS; i++) pool.push(i);
+                    for (let k = 0; k < MINES_COUNT; k++) {
+                        const pick = Math.floor(Math.random() * pool.length);
+                        minesMineIdx.push(pool.splice(pick, 1)[0]);
+                    }
                 }
 
                 const st = document.getElementById("minesStatusText");
-                st.textContent = `🧨 ${MINES_STEPS} 格路上只埋了 1 颗雷。点「向前走一步」开始，活得越久倍数越狠：1.15x → 1.45x → 1.9x → 2.85x → 5.6x。`;
+                st.textContent = minesMineIdx.length === 0
+                    ? `🎯 100% 中奖率：本局整条路无雷，走满 5 格按 5.6x 收手即可。`
+                    : `🧨 ${MINES_STEPS} 格路上只埋了 1 颗雷。点「向前走一步」开始，活得越久倍数越狠：1.15x → 1.45x → 1.9x → 2.85x → 5.6x。`;
                 st.style.color = "#fbbf24";
                 renderMinesTrack(false);
                 updateMinesPanel();
@@ -3395,7 +3513,7 @@ let brokePrompted = false;
                 if (ov && !ov.classList.contains("hidden")) return;
                 brokePrompted = true;
                 const capEl = document.getElementById("brokeCapText");
-                if (capEl) capEl.textContent = survivalLoanCap().toLocaleString();
+                if (capEl) capEl.textContent = loanCap().toLocaleString();
                 openModal("brokeModal");
                 setTicker("💸 余额不足下注了，生存模式不会直接结束——先去银行贷款续命。", "#fbbf24");
             }
@@ -3526,6 +3644,18 @@ let brokePrompted = false;
 
                 const confirmLoanBtn = document.getElementById("confirmLoanBtn");
                 if (confirmLoanBtn) confirmLoanBtn.onclick = () => takeBankLoan();
+
+                document.querySelectorAll(".wr-btn").forEach(btn => {
+                    btn.onclick = () => {
+                        state.freeWinRate = Number(btn.dataset.wr) || 0;
+                        applyWinRateUI();
+                        saveState();
+                        const v = state.freeWinRate;
+                        setTicker(v > 0
+                            ? `自由模式中奖率已设为 ${Math.round(v * 100)}%（仅自由模式生效，生存模式不受影响）。`
+                            : "已切回默认中奖率（真实赌场口径，老虎机约 30% 出奖）。", "#fbbf24");
+                    };
+                });
                 document.querySelectorAll("[data-loan]").forEach(btn => {
                     btn.onclick = () => takeBankLoan(Number(btn.dataset.loan));
                 });
