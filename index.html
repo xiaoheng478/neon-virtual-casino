@@ -1291,7 +1291,7 @@
                     <div class="game-header">
                         <div>
                             <h2 class="game-title">🎰 皇家高爆老虎机 <span class="badge-high-win">中奖率 · 赔率每局随机</span></h2>
-                            <p class="game-desc">三连最高 30 倍超级头奖（💎💎💎），任意两连即享 1.5x ~ 3x 高频返还！</p>
+                            <p class="game-desc">三连最高 30 倍头奖（💎💎💎）。中奖率按真实老虎机放宽 20% 设定：约 30% 出奖（两连 26.6% / 三连 3.4%）。</p>
                         </div>
                         <button id="togglePaytableBtn" class="chip-btn" style="color:#fbbf24; border:1px solid rgba(251,191,36,0.35);">
                             📜 赔率表
@@ -1339,7 +1339,7 @@
                     <div class="game-header">
                         <div>
                             <h2 class="game-title">🎡 超级幸运大转盘 <span class="badge-high-win">扇区权重每局随机 · 最高 15x</span></h2>
-                            <p class="game-desc">8 个彩色扇区中 7 个为盈利区，平滑物理减速旋转，指针精准派彩！</p>
+                            <p class="game-desc">8 个扇区里「谢谢参与」占比最高（约 59%），其余 7 个为派彩区，整体返奖率约 97%。</p>
                         </div>
                     </div>
 
@@ -1611,17 +1611,21 @@
                 </p>
             </div>
 
-            <div style="margin-top:14px;">
-                <div style="font-size:12px; color:#94a3b8; font-weight:700;">一键申请虚拟贷款：</div>
-                <div class="bank-loan-grid">
-                    <button class="loan-opt-btn" data-loan="500">+500 币<br><span style="font-size:11px; font-weight:400; color:#94a3b8;">负债 +550</span></button>
-                    <button class="loan-opt-btn" data-loan="2000">+2,000 币<br><span style="font-size:11px; font-weight:400; color:#94a3b8;">负债 +2,200</span></button>
-                    <button class="loan-opt-btn" data-loan="10000">+10,000 币<br><span style="font-size:11px; font-weight:400; color:#94a3b8;">负债 +11,000</span></button>
+            <div style="margin-top:14px; background:#070b14; border:1px solid #1e293b; border-radius:12px; padding:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
+                    <span style="color:#94a3b8;">💳 可借余额</span>
+                    <strong id="loanAvailableText" style="color:#fbbf24; font-size:18px; font-variant-numeric:tabular-nums;">0</strong>
                 </div>
-                <div id="loanCapInfo" style="font-size:11.5px; margin-top:8px; color:#34d399; line-height:1.7;"></div>
+                <div style="display:flex; gap:8px; margin-top:12px;">
+                    <input type="number" id="loanAmountInput" class="lend-number-input" min="1" step="1" value="100" placeholder="输入借款金额" style="flex:1;">
+                    <button id="confirmLoanBtn" class="btn-pill btn-bank-main" style="padding:10px 22px; font-size:14px; font-weight:900;">
+                        借钱
+                    </button>
+                </div>
+                <div id="loanCapInfo" style="font-size:11.5px; margin-top:10px; color:#34d399; line-height:1.7;"></div>
             </div>
 
-            <div style="display:flex; gap:8px; margin-top:14px; border-top:1px solid #1e293b; padding-top:14px;">
+<div style="display:flex; gap:8px; margin-top:14px; border-top:1px solid #1e293b; padding-top:14px;">
                 <button id="repayPartialBtn" class="btn-pill" style="flex:1; background:#0284c7; color:#ffffff;">
                     💸 部分还款 (还一半/可用)
                 </button>
@@ -1956,8 +1960,28 @@
             function openLoanModal() {
                 document.getElementById("modalBalanceText").textContent = Math.floor(state.balance).toLocaleString() + " 币";
                 document.getElementById("modalDebtText").textContent = Math.floor(state.debt).toLocaleString() + " 币";
+                const availEl = document.getElementById("loanAvailableText");
+                const amountInput = document.getElementById("loanAmountInput");
+                const loanBtn = document.getElementById("confirmLoanBtn");
+                const hasDebt = state.debt > 0.5;
+                const cap = state.mode === "survival" ? survivalLoanCap() : Math.max(1, Math.floor(state.balance * 2) + 500);
+                if (availEl) availEl.textContent = hasDebt ? "0（有未还清的贷款）" : (state.mode === "survival" ? cap.toLocaleString() : "不限");
+                if (amountInput) {
+                    amountInput.disabled = hasDebt;
+                    if (!hasDebt) {
+                        amountInput.value = state.mode === "survival" ? cap : Math.max(100, state.balance);
+                        amountInput.max = state.mode === "survival" ? cap : 100000;
+                    }
+                }
+                if (loanBtn) {
+                    loanBtn.disabled = hasDebt;
+                    loanBtn.textContent = hasDebt ? "先还清上一笔" : "借钱";
+                }
                 const capEl = document.getElementById("loanCapInfo");
-                if (capEl) {
+                if (capEl && hasDebt) {
+                    capEl.style.color = "#fb7185";
+                    capEl.innerHTML = `⚠️ 一次只能借一笔：当前还有 <strong>${Math.floor(state.debt).toLocaleString()}</strong> 币负债未还清，还清后才能再借。`;
+                } else if (capEl) {
                     if (state.mode === "survival") {
                         const cap = survivalLoanCap();
                         capEl.style.color = "#fb7185";
@@ -1971,6 +1995,18 @@
             }
 
             function takeBankLoan(amount) {
+                if (state.debt > 0.5) {
+                    setTicker(`一次只能借一笔：先把当前 ${Math.floor(state.debt).toLocaleString()} 币负债还清再借。`, "#fb7185");
+                    return;
+                }
+                if (amount === undefined || isNaN(amount)) {
+                    const input = document.getElementById("loanAmountInput");
+                    amount = input ? Number(input.value) : 0;
+                }
+                if (amount <= 0) {
+                    setTicker("请先填写要借的金额。", "#fb7185");
+                    return;
+                }
                 if (state.mode === "survival") {
                     const cap = survivalLoanCap();
                     if (cap < 1) {
@@ -1993,6 +2029,7 @@
                 setTicker(`已从银行借入 ${amount.toLocaleString()} 虚拟币（含10%利息，负债 +${totalAddDebt.toLocaleString()}）`, "#fbbf24");
                 document.getElementById("modalBalanceText").textContent = Math.floor(state.balance).toLocaleString() + " 币";
                 document.getElementById("modalDebtText").textContent = Math.floor(state.debt).toLocaleString() + " 币";
+                closeModal("loanModal");
                 saveState();
                 updateAllUI();
             }
@@ -2378,8 +2415,9 @@
                 }, 70);
 
                 // 每局随机浮动：三连概率与两连概率都随机
-                const p3 = 0.24 * rnd(0.55, 1.55);
-                const pPair = 0.41 * rnd(0.7, 1.4);
+                // 真实老虎机中奖率约 25%，这里放宽 20% → 每局中奖约 30%（三连 3.4% / 两连 26.6%），返奖率约 97%
+                const p3 = 0.034 * rnd(0.85, 1.15);
+                const pPair = 0.266 * rnd(0.9, 1.1);
                 const roll = Math.random();
                 let res = [];
                 if (roll < p3) {
@@ -2460,14 +2498,14 @@
                 updateAllUI();
             }
             const WHEEL_ITEMS = [
-                { label: "谢谢参与", mult: 0,   weight: 22, bg: "#e11d48", fg: "#ffffff" },
-                { label: "1.5x",     mult: 1.5, weight: 20, bg: "#059669", fg: "#ffffff" },
-                { label: "2x",       mult: 2,   weight: 16, bg: "#0284c7", fg: "#ffffff" },
-                { label: "5x 大奖",  mult: 5,   weight: 9,  bg: "#ea580c", fg: "#ffffff" },
-                { label: "2x",       mult: 2,   weight: 15, bg: "#0ea5e9", fg: "#ffffff" },
-                { label: "3x",       mult: 3,   weight: 11, bg: "#7c3aed", fg: "#ffffff" },
-                { label: "8x 暴击",  mult: 8,   weight: 4,  bg: "#db2777", fg: "#ffffff" },
-                { label: "15x 超级", mult: 15,  weight: 3,  bg: "#f59e0b", fg: "#0f172a" }
+                { label: "谢谢参与", mult: 0,   weight: 59.3, bg: "#e11d48", fg: "#ffffff" },
+                { label: "1.5x",     mult: 1.5, weight: 16,   bg: "#059669", fg: "#ffffff" },
+                { label: "2x",       mult: 2,   weight: 10,   bg: "#0284c7", fg: "#ffffff" },
+                { label: "5x 大奖",  mult: 5,   weight: 3,    bg: "#ea580c", fg: "#ffffff" },
+                { label: "2x",       mult: 2,   weight: 7,    bg: "#0ea5e9", fg: "#ffffff" },
+                { label: "3x",       mult: 3,   weight: 3,    bg: "#7c3aed", fg: "#ffffff" },
+                { label: "8x 暴击",  mult: 8,   weight: 1.5,  bg: "#db2777", fg: "#ffffff" },
+                { label: "15x 超级", mult: 15,  weight: 0.2,  bg: "#f59e0b", fg: "#0f172a" }
             ];
 
             let wheelBet = 10;
@@ -2694,6 +2732,16 @@
                 const chosen = HORSES.find(h => h.id === selectedHorseId);
                 const raceOdds = round2(jit(chosen.odds, 0.25));
                 const speedJitter = HORSES.map(() => rnd(0.9, 1.1));
+                // 冠军按赔率反推概率（RTP≈90%，比真实赛马略友好），再按概率抽一次
+                const rawP = HORSES.map(h => 0.97 / h.odds);
+                const pSum = rawP.reduce((a, b) => a + b, 0);
+                const winP = rawP.map(x => x / pSum);
+                let acc = Math.random(), winnerIdx = 0;
+                for (let i = 0; i < winP.length; i++) {
+                    if (acc < winP[i]) { winnerIdx = i; break; }
+                    acc -= winP[i];
+                    winnerIdx = i;
+                }
                 state.balance -= bet;
                 state.totalSpins += 1;
                 updateAllUI();
@@ -2710,9 +2758,12 @@
 
                     HORSES.forEach((h, i) => {
                         const isPick = h.id === chosen.id;
-                        const nitro = Math.random() < (isPick ? rnd(0.16, 0.34) : rnd(0.10, 0.22));
-                        const step = (Math.random() * 1.7 + 0.5) * h.speed * speedJitter[i] * (nitro ? 1.75 : 1) + (isPick ? 0.15 : 0);
-                        pos[i] = Math.min(100, pos[i] + step);
+                        const isWinner = i === winnerIdx;
+                        const nitro = Math.random() < (isWinner ? 0.55 : 0.12);
+                        const step = (Math.random() * 1.7 + 0.5) * h.speed * speedJitter[i] * (nitro ? 1.75 : 1) * (isWinner ? 1.18 : 1) + (isPick ? 0.05 : 0);
+                        // 非冠军在终点前压速，避免出现"并列冲线"造成冠军错乱
+                        const limit = isWinner ? 100 : 96;
+                        pos[i] = Math.min(limit, pos[i] + step);
 
                         const nitroEl = document.getElementById(`horseNitro_${i}`);
                         if (nitro && pos[i] < 98) nitroEl.classList.remove("hidden");
@@ -3484,6 +3535,8 @@ let brokePrompted = false;
                     };
                 });
 
+                const confirmLoanBtn = document.getElementById("confirmLoanBtn");
+                if (confirmLoanBtn) confirmLoanBtn.onclick = () => takeBankLoan();
                 document.querySelectorAll("[data-loan]").forEach(btn => {
                     btn.onclick = () => takeBankLoan(Number(btn.dataset.loan));
                 });
