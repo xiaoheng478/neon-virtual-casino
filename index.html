@@ -969,9 +969,12 @@
 
         .lend-input-row {
             display: flex;
+            flex-wrap: wrap;
             gap: 8px;
             margin: 10px 0;
         }
+        .lend-input-row .lend-number-input { min-width: 0; }
+        .lend-input-row button { white-space: nowrap; flex: 1 1 120px; }
 
         .lend-number-input {
             flex: 1;
@@ -991,7 +994,7 @@
 
         .preview-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 8px;
             text-align: center;
             margin-top: 10px;
@@ -1201,6 +1204,30 @@
         .wheel-sectors-grid { grid-template-columns: repeat(2, 1fr) !important; }
         .top-header { flex-direction: column; align-items: stretch; }
         .top-header .header-actions { flex-wrap: wrap; }
+        /* ===== 防横向溢出：所有卡片可收缩、网格用 minmax(0,1fr) ===== */
+        .main-grid > *, .sidebar-col, .game-card, .game-header, .bet-bar { min-width: 0; }
+        .game-header { flex-wrap: wrap; }
+        img, canvas, video { max-width: 100% !important; height: auto !important; }
+        .mines-track {
+            display: grid !important;
+            grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+            gap: 4px !important;
+            padding: 12px 2px !important;
+            width: 100% !important;
+            overflow: visible !important;
+            flex-wrap: nowrap !important;
+        }
+        .mine-step { width: auto !important; min-width: 0 !important; border-radius: 12px !important; }
+        .mine-step .step-icon { font-size: 18px !important; }
+        .mines-actions > button { flex: 1 1 100% !important; }
+        .action-big-btn { white-space: normal; font-size: 15px !important; padding: 13px 10px !important; }
+        .reels-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+        .horse-cards { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        .paytable-panel { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        .wheel-sectors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        .borrower-grid { grid-template-columns: 1fr !important; }
+        .bet-chips { min-width: 0; flex-wrap: wrap; }
+        .chip-btn { max-width: 100%; }
         .winrate-panel {
             background: rgba(15, 23, 42, 0.94);
             border: 1px solid rgba(251, 191, 36, 0.35);
@@ -1264,7 +1291,7 @@
 
                 <div class="header-actions">
                     <button id="openLendBtn" class="btn-pill btn-lend-main">
-                        <span>🤝 放贷赚50%息</span>
+                        <span>🤝 放贷赚利息</span>
                     </button>
                     <button id="openLoanBtn" class="btn-pill btn-bank-main">
                         <span>🏦 向银行贷款</span>
@@ -1540,12 +1567,12 @@
             <aside class="sidebar-col">
                 <div class="side-card cyan-border">
                     <div class="side-header">
-                        <h3 class="side-title" style="color:#22d3ee;">🤝 放贷收息追踪 (+50% 利息)</h3>
+                        <h3 class="side-title" style="color:#22d3ee;">🤝 放贷收息追踪 (50%~90% 利息)</h3>
                         <button id="sideNewLendBtn" class="btn-mini-cyan">+ 放款赚息</button>
                     </div>
                     <div id="sidebarLendList" class="lend-list-scroll">
                         <div style="text-align:center; color:#64748b; font-size:12px; padding:16px 8px;">
-                            暂无对外放贷合同，点击「放贷赚50%息」借出闲钱可赚 1.5 倍本息！
+                            暂无对外放贷合同，点击「放贷赚利息」借出闲钱，利息 50%~90%，档位越高周期越长！
                         </div>
                     </div>
                 </div>
@@ -1678,8 +1705,8 @@
         <div class="modal-box" style="border-color:rgba(34,211,238,0.45);">
             <div class="modal-head">
                 <div>
-                    <h3 style="font-size:18px; font-weight:900; color:#22d3ee;">🤝 放贷收息中心 · 固定 +50% 利息</h3>
-                    <p style="font-size:11px; color:#94a3b8; margin-top:2px;">把闲钱借给虚拟赌客，到期收回 <strong style="color:#34d399;">1.5 倍本息</strong>（每玩 1 局游戏自动加速 5 秒！）</p>
+                    <h3 style="font-size:18px; font-weight:900; color:#22d3ee;">🤝 放贷收息中心 · 利息 50%~90%</h3>
+                    <p style="font-size:11px; color:#94a3b8; margin-top:2px;">五档利息顺次递增：<strong style="color:#34d399;">50% → 60% → 70% → 80% → 90%</strong>，利息越高回款周期越长（每玩 1 局游戏自动加速 5 秒！）</p>
                 </div>
                 <button class="modal-close" data-close="lendModal">&times;</button>
             </div>
@@ -1712,7 +1739,7 @@
                         <div id="previewPrincipal" style="font-weight:800; color:#f8fafc; margin-top:2px;">100</div>
                     </div>
                     <div class="preview-cell" style="border-color:rgba(16,185,129,0.4);">
-                        <div style="font-size:11px; color:#94a3b8;">+50% 纯利息</div>
+                        <div style="font-size:11px; color:#94a3b8;">+<span id="previewRate">50</span>% 纯利息</div>
                         <div id="previewInterest" style="font-weight:900; color:#34d399; margin-top:2px;">+50</div>
                     </div>
                     <div class="preview-cell" style="border-color:rgba(34,211,238,0.4);">
@@ -2154,11 +2181,13 @@
                 saveState();
                 updateAllUI();
             }
+            // 利息 50% → 90% 顺次递增，利息越高回款周期越长、守约率越低
             const BORROWERS = [
-                { id: "b1", name: "隔壁包厢王老板", avatar: "👔", tag: "稳健短贷", sec: 10, rate: 0.95, desc: "10秒超快回款 · 95%准时付1.5倍" },
-                { id: "b2", name: "急需翻本富二代", avatar: "🕶️", tag: "急速周转", sec: 15, rate: 0.88, desc: "15秒周转 · 88%准时连本带息奉上" },
-                { id: "b3", name: "红眼赌客阿强",   avatar: "😤", tag: "常见赌客", sec: 20, rate: 0.80, desc: "20秒周期 · 若逾期可强力催收追回" },
-                { id: "b4", name: "神秘梭哈狂人",   avatar: "🎭", tag: "刺激大额", sec: 25, rate: 0.75, desc: "25秒大额贷 · +50%暴利利息" }
+                { id: "b1", name: "隔壁包厢王老板", avatar: "👔", tag: "稳健短贷", sec: 40,  interest: 0.5, rate: 0.95, desc: "最快回款" },
+                { id: "b2", name: "急需翻本富二代", avatar: "🕶️", tag: "急速周转", sec: 55,  interest: 0.6, rate: 0.92, desc: "中短期周转" },
+                { id: "b3", name: "红眼赌客阿强",   avatar: "😤", tag: "常见赌客", sec: 75,  interest: 0.7, rate: 0.88, desc: "标准周期" },
+                { id: "b4", name: "神秘梭哈狂人",   avatar: "🎭", tag: "刺激大额", sec: 105, interest: 0.8, rate: 0.84, desc: "长周期高利" },
+                { id: "b5", name: "欠债的老赌棍",   avatar: "🕰️", tag: "极限长贷", sec: 150, interest: 0.9, rate: 0.80, desc: "周期最长 · 利息最高" }
             ];
             let selectedBorrowerId = "b1";
 
@@ -2183,7 +2212,7 @@
                             <div style="font-size:11px; color:#94a3b8; display:flex; justify-content:space-between;">
                                 <span>周期: <strong style="color:#f8fafc;">${b.sec}秒</strong></span>
                                 <span>守约: <strong style="color:#34d399;">${Math.round(b.rate * 100)}%</strong></span>
-                                <span style="color:#fbbf24; font-weight:800;">+50%息</span>
+                                <span style="color:#fbbf24; font-weight:800;">+${Math.round(b.interest * 100)}%息</span>
                             </div>
                         </button>
                     `;
@@ -2194,6 +2223,7 @@
                         selectedBorrowerId = btn.dataset.bid;
                         playTone(520, "sine", 0.05, 0.05);
                         renderBorrowerCards();
+                        updateLendPreview();
                     };
                 });
             }
@@ -2201,8 +2231,11 @@
             function updateLendPreview() {
                 const input = document.getElementById("lendAmountInput");
                 const principal = Math.max(0, Math.floor(Number(input.value) || 0));
-                const interest = Math.round(principal * 0.5);
+                const borrower = BORROWERS.find(b => b.id === selectedBorrowerId) || BORROWERS[0];
+                const interest = Math.round(principal * borrower.interest);
                 const total = principal + interest;
+                const rateEl = document.getElementById("previewRate");
+                if (rateEl) rateEl.textContent = Math.round(borrower.interest * 100);
                 document.getElementById("previewPrincipal").textContent = principal.toLocaleString();
                 document.getElementById("previewInterest").textContent = "+" + interest.toLocaleString();
                 document.getElementById("previewTotal").textContent = total.toLocaleString();
@@ -2221,7 +2254,8 @@
                 }
 
                 const borrower = BORROWERS.find(b => b.id === selectedBorrowerId) || BORROWERS[0];
-                const interest = Math.round(principal * 0.5);
+                const interestRate = borrower.interest;
+                const interest = Math.round(principal * interestRate);
                 const totalReturn = principal + interest;
 
                 state.balance -= principal;
@@ -2232,6 +2266,7 @@
                     repayRate: borrower.rate,
                     principal: principal,
                     interest: interest,
+                    interestRate: interestRate,
                     totalReturn: totalReturn,
                     remainingSec: borrower.sec,
                     totalSec: borrower.sec,
@@ -2239,8 +2274,8 @@
                 });
 
                 playTone(640, "sine", 0.12, 0.07);
-                addHistory("lend", `🤝 放贷给 ${borrower.name}`, -principal, `出借 ${principal}，到期应收 ${totalReturn} (+50%息)`);
-                setTicker(`已借出 ${principal.toLocaleString()} 币给【${borrower.name}】，到期收回 ${totalReturn.toLocaleString()} 币（+50%息）！`, "#22d3ee");
+                addHistory("lend", `🤝 放贷给 ${borrower.name}`, -principal, `出借 ${principal}，到期应收 ${totalReturn} (+${Math.round(interestRate * 100)}%息 · ${borrower.sec}秒)`);
+                setTicker(`已借出 ${principal.toLocaleString()} 币给【${borrower.name}】，到期收回 ${totalReturn.toLocaleString()} 币（+${Math.round(interestRate * 100)}%息，周期 ${borrower.sec} 秒）！`, "#22d3ee");
                 document.getElementById("lendModalBalance").textContent = Math.floor(state.balance).toLocaleString();
                 saveState();
                 updateAllUI();
@@ -2285,7 +2320,7 @@
                 state.lentContracts.splice(idx, 1);
 
                 playWinSound(true);
-                spawnFloatScore(`+${c.totalReturn.toLocaleString()} 🪙 (+50%息)`);
+                spawnFloatScore(`+${c.totalReturn.toLocaleString()} 🪙 (+${Math.round((c.interestRate || 0.5) * 100)}%息)`);
                 addHistory("collect", `💰 收回放贷本息`, c.totalReturn, `${c.borrowerName} 归还本金 ${c.principal} + 利息 ${c.interest}`);
                 setTicker(`成功收回 ${c.totalReturn.toLocaleString()} 虚拟币（净赚 +${c.interest.toLocaleString()} 利息）！`, "#34d399");
                 if (document.getElementById("lendModalBalance")) {
@@ -2325,7 +2360,7 @@
                 const modalEl = document.getElementById("modalLendContractsList");
 
                 if (state.lentContracts.length === 0) {
-                    const empty = `<div style="text-align:center; color:#64748b; font-size:12px; padding:14px 8px;">暂无对外放贷合同，借出闲钱可享 +50% 利息！</div>`;
+                    const empty = `<div style="text-align:center; color:#64748b; font-size:12px; padding:14px 8px;">暂无对外放贷合同，借出闲钱可享 +50% ~ +90% 利息！</div>`;
                     if (sideEl) sideEl.innerHTML = empty;
                     if (modalEl) modalEl.innerHTML = empty;
                     return;
@@ -2338,7 +2373,7 @@
                                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                                     <div>
                                         <div style="font-weight:800; color:#6ee7b7;">${c.borrowerAvatar} ${c.borrowerName} · 已到期</div>
-                                        <div style="font-size:11px; color:#cbd5e1;">借出 ${c.principal} → 可收 <strong style="color:#34d399;">${c.totalReturn}</strong> (+50%息)</div>
+                                        <div style="font-size:11px; color:#cbd5e1;">借出 ${c.principal} → 可收 <strong style="color:#34d399;">${c.totalReturn}</strong> (+${Math.round((c.interestRate || 0.5) * 100)}%息)</div>
                                     </div>
                                     <button type="button" class="btn-pill" data-collect="${c.id}" style="background:#10b981; color:#022c22; padding:6px 10px; font-size:11px;">
                                         💰 收取 ${c.totalReturn}
@@ -2370,7 +2405,7 @@
                                 </div>
                                 <div style="display:flex; justify-content:space-between; font-size:11px; color:#94a3b8; margin-top:3px;">
                                     <span>本金 ${c.principal} 币</span>
-                                    <span>到期收回 <strong style="color:#34d399;">${c.totalReturn}</strong> (+50%)</span>
+                                    <span>到期收回 <strong style="color:#34d399;">${c.totalReturn}</strong> (+${Math.round((c.interestRate || 0.5) * 100)}%)</span>
                                 </div>
                                 <div class="progress-bar-bg">
                                     <div class="progress-bar-fill" style="width:${pct}%;"></div>
