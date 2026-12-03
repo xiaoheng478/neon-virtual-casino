@@ -1094,6 +1094,19 @@
             .survival-hud { gap: 8px; padding: 10px; }
             .sh-item { font-size: 11.5px; }
         }
+        .resume-card {
+            margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px;
+            border: 1px solid rgba(56,189,248,0.45); background: rgba(56,189,248,0.10);
+            display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        }
+        .resume-card.hidden { display: none; }
+        .resume-title { font-size: 13px; font-weight: 900; color: #38bdf8; }
+        .resume-info { font-size: 11.5px; color: #cbd5e1; margin-top: 3px; }
+        .resume-btn {
+            padding: 9px 16px; border-radius: 999px; border: none; cursor: pointer;
+            font-size: 13px; font-weight: 900; color: #06283d;
+            background: linear-gradient(135deg, #38bdf8, #22d3ee);
+        }
         .start-note { margin-top: 16px; font-size: 11.5px; color: #64748b; text-align: center; line-height: 1.8; }
         .gameover-stats {
             margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
@@ -1219,6 +1232,9 @@
                     </button>
                     <button id="openResetBtn" class="btn-pill btn-reset-main">
                         <span>🔄 重置初始化</span>
+                    </button>
+                    <button id="homeBtn" class="btn-pill" title="返回主页 / 存档" style="background:linear-gradient(135deg,#38bdf8,#22d3ee); color:#04263a; font-weight:900;">
+                        <span>🏠 主页</span>
                     </button>
                     <button id="soundToggleBtn" class="btn-pill btn-sound" title="开关合成音效">
                         <span id="soundIcon">🔊</span>
@@ -1503,6 +1519,13 @@
             <div id="startMain">
                 <div class="start-title">🌃 珩の虚拟娱乐城</div>
                 <p class="start-sub">胜率与赔率每局随机浮动 · 五大玩法 · 初始 500 虚拟币</p>
+                <div id="resumeCard" class="resume-card hidden">
+                    <div>
+                        <div class="resume-title">📂 检测到上次存档</div>
+                        <div id="resumeInfo" class="resume-info">—</div>
+                    </div>
+                    <button id="resumeGameBtn" class="resume-btn">▶️ 继续游戏</button>
+                </div>
                 <div class="mode-grid">
                     <div class="mode-card free" data-mode="free">
                         <div class="mode-icon">🎲</div>
@@ -1652,6 +1675,32 @@
                 </div>
                 <div id="modalLendContractsList" class="lend-list-scroll"></div>
             </div>
+        </div>
+    </div>
+
+    <div id="homeMenuModal" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width:420px;">
+            <div class="modal-head">
+                <h3 style="font-size:18px; font-weight:900; color:#38bdf8;">🏠 主页 / 存档</h3>
+                <button class="modal-close" data-close="homeMenuModal">&times;</button>
+            </div>
+            <p style="font-size:12.5px; color:#94a3b8; margin:2px 0 16px; line-height:1.7;">
+                回到开局页，选择接下来怎么处理当前这局。
+            </p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <button id="homeSaveBtn" class="action-big-btn" style="background:linear-gradient(135deg,#10b981,#059669);">
+                    保存存档并返回主页
+                </button>
+                <button id="homeResumeGameBtn" class="action-big-btn" style="background:linear-gradient(135deg,#38bdf8,#22d3ee); color:#06283d;">
+                    继续游戏
+                </button>
+                <button id="homeWipeBtn" class="action-big-btn" style="background:linear-gradient(135deg,#f43f5e,#e11d48); color:#ffffff;">
+                    返回主页（存档全无）
+                </button>
+            </div>
+            <p style="font-size:11.5px; color:#64748b; margin-top:14px; line-height:1.7;">
+                「存档全无」会清空余额、负债、天数与流水，回到最初始的模式选择界面。
+            </p>
         </div>
     </div>
 
@@ -2883,8 +2932,13 @@
                 overlay.classList.remove("hidden");
                 const app = document.getElementById("appRoot");
                 if (app) app.classList.add("pre-start");
+                updateResumeCard();
                 document.getElementById("startMain").classList.toggle("hidden", !!over);
                 document.getElementById("startGameOver").classList.toggle("hidden", !over);
+                if (over) {
+                    const rc = document.getElementById("resumeCard");
+                    if (rc) rc.classList.add("hidden");
+                }
                 if (over) {
                     const rounds = state.totalSpins;
                     const rate = rounds > 0 ? Math.round((state.totalWins / rounds) * 100) : 0;
@@ -2942,6 +2996,7 @@
                 document.getElementById("startOverlay").classList.add("hidden");
                 const appRoot = document.getElementById("appRoot");
                 if (appRoot) appRoot.classList.remove("pre-start");
+                updateResumeCard();
                 setTicker(state.mode === "survival"
                     ? "生存模式开始：第 1 天目标 2,000 币，限时 5 分钟；达标后目标 = 昨日余额 × 5.5。贷款额度 = 余额的 10%。"
                     : "自由模式开始：初始 500 币，每局胜率与赔率随机浮动，尽情玩乐！",
@@ -3177,7 +3232,92 @@
                 if (Date.now() >= state.dayDeadline) endSurvivalDay();
             }
 
-function bindAllEvents() {
+/* ================= 主页与存档 ================= */
+            function settleMinesForHome() {
+                if (!minesActive) return;
+                if (minesPos > 0) {
+                    cashOutMines(true);
+                } else {
+                    state.balance += minesBet;
+                    minesActive = false;
+                    minesPos = 0;
+                    minesBoomStep = -1;
+                    minesMineIdx = [];
+                    renderMinesTrack(false);
+                    updateMinesPanel();
+                }
+            }
+
+            function updateResumeCard() {
+                const card = document.getElementById("resumeCard");
+                const info = document.getElementById("resumeInfo");
+                if (!card || !info) return;
+                const hasSave = !!state.mode && !state.survivalEnded;
+                card.classList.toggle("hidden", !hasSave);
+                if (!hasSave) return;
+                const parts = [];
+                parts.push(state.mode === "survival" ? "💀 生存模式" : "🎲 自由模式");
+                parts.push(`余额 ${Math.floor(state.balance).toLocaleString()} 币`);
+                if (state.mode === "survival") {
+                    parts.push(`第 ${state.day || 1} 天 · 目标 ${Math.floor(state.dayTarget || DAY1_TARGET).toLocaleString()} 币`);
+                }
+                const left = Math.max(0, (state.dayDeadline || 0) - Date.now());
+                if (state.mode === "survival" && left > 0) {
+                    const mm = String(Math.floor(left / 60000)).padStart(2, "0");
+                    const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
+                    parts.push(`剩余 ${mm}:${ss}`);
+                }
+                info.textContent = parts.join(" · ");
+            }
+
+            function backToHome(wipe) {
+                settleMinesForHome();
+                closeModal("homeMenuModal");
+                if (wipe) {
+                    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+                    state = {
+                        mode: null,
+                        balance: INITIAL_BALANCE,
+                        debt: 0,
+                        totalSpins: 0,
+                        totalWins: 0,
+                        netProfit: 0,
+                        lentContracts: [],
+                        history: [],
+                        survivalEnded: false,
+                        day: 1,
+                        dayTarget: 0,
+                        dayStartBalance: INITIAL_BALANCE,
+                        dayDeadline: 0
+                    };
+                    minesActive = false;
+                    minesPos = 0;
+                    minesBoomStep = -1;
+                    minesMineIdx = [];
+                    renderMinesTrack(false);
+                    updateMinesPanel();
+                    setTicker("存档已清空，请重新选择模式开始。", "#fbbf24");
+                } else {
+                    saveState();
+                    setTicker(`存档已保存：${Math.floor(state.balance).toLocaleString()} 币${state.mode === "survival" ? ` · 第 ${state.day || 1} 天` : ""}。点「继续游戏」可回到牌桌。`, "#34d399");
+                }
+                openStartScreen(false);
+            }
+
+            function resumeSavedGame() {
+                if (!state.mode) {
+                    setTicker("没有可继续的存档，请先选择模式。", "#fbbf24");
+                    return;
+                }
+                document.getElementById("startOverlay").classList.add("hidden");
+                const app = document.getElementById("appRoot");
+                if (app) app.classList.remove("pre-start");
+                updateAllUI();
+                updateResumeCard();
+                setTicker("已回到牌桌，继续这一局！", "#34d399");
+            }
+
+            function bindAllEvents() {
                 document.querySelectorAll(".tab-btn").forEach(btn => {
                     btn.onclick = () => {
                         const target = btn.dataset.tab;
@@ -3295,6 +3435,18 @@ function bindAllEvents() {
                 document.getElementById("minesStartBtn").onclick = startMines;
                 document.getElementById("minesWalkBtn").onclick = walkMines;
                 document.getElementById("minesCashBtn").onclick = () => cashOutMines(false);
+
+                document.getElementById("homeBtn").onclick = () => {
+                    playTone(520, "sine", 0.06, 0.05);
+                    openModal("homeMenuModal");
+                };
+                document.getElementById("homeSaveBtn").onclick = () => backToHome(false);
+                document.getElementById("homeWipeBtn").onclick = () => backToHome(true);
+                document.getElementById("homeResumeGameBtn").onclick = () => {
+                    closeModal("homeMenuModal");
+                    setTicker("继续当前牌桌。", "#34d399");
+                };
+                document.getElementById("resumeGameBtn").onclick = resumeSavedGame;
 
                 document.getElementById("openModeBtn").onclick = () => {
                     playTone(520, "sine", 0.06, 0.05);
