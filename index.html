@@ -3896,11 +3896,19 @@ let brokePrompted = false;
   function send(payload) {
     const body = JSON.stringify(Object.assign({ vid: vid(), ua: navigator.userAgent.slice(0, 180) }, ctx(), payload));
     // ① 图片信标：GET 请求，不触发 CORS 预检，微信/旧浏览器/被拦截的 PWA 都能发出去
-    try { (new Image()).src = ENDPOINT + "?d=" + encodeURIComponent(b64url(body)) + "&r=" + Math.random(); } catch (e) {}
-    // ② 兜底：text/plain 属于“简单请求”，不预检
+    var done = false;
+    function fallback() {                       // 只有图片信标真的失败才补发，避免重复上报
+      if (done) return; done = true;
+      try {
+        fetch(ENDPOINT, { method: "POST", body: body, headers: { "Content-Type": "text/plain;charset=UTF-8" }, keepalive: true }).catch(function () {});
+      } catch (e) {}
+    }
     try {
-      fetch(ENDPOINT, { method: "POST", body: body, headers: { "Content-Type": "text/plain;charset=UTF-8" }, keepalive: true }).catch(function () {});
-    } catch (e) {}
+      var im = new Image();
+      im.onload = function () { done = true; };
+      im.onerror = fallback;
+      im.src = ENDPOINT + "?d=" + encodeURIComponent(b64url(body)) + "&r=" + Math.random();
+    } catch (e) { fallback(); }
   }
   function saveBug(entry) {
     try { const arr = JSON.parse(localStorage.getItem(BUG_KEY) || "[]"); arr.unshift(entry); localStorage.setItem(BUG_KEY, JSON.stringify(arr.slice(0, 30))); } catch (e) {}
