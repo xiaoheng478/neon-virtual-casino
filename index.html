@@ -1558,7 +1558,8 @@
                             <li>第 2 天起：目标 = 昨日净资产 × 5.5（2000 → 11000 → 60500 …）</li>
                             <li>每天限时 5 分钟，未达标即生存结束</li>
                             <li>达标后可点倒计时旁「⏭ 下一天」提前开启</li>
-                            <li>贷款额度 = 当前余额的 10%，但达标按净资产（余额−负债）算</li>
+                            <li>余额耗尽不会直接结束：可申请紧急贷款（余额的 10%，最低 100 币）</li>
+                            <li>目标按净资产（余额 − 负债）判定，欠债会拖慢达标</li>
                         </ul>
                     </div>
                 </div>
@@ -1687,6 +1688,31 @@
                     </button>
                 </div>
                 <div id="modalLendContractsList" class="lend-list-scroll"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="brokeModal" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width:400px; text-align:center;">
+            <div style="font-size:38px; margin-bottom:6px;">💸</div>
+            <h3 style="font-size:18px; font-weight:900; margin-bottom:8px; color:#fb7185;">资金耗尽了</h3>
+            <p style="font-size:12.5px; color:#94a3b8; line-height:1.75; margin-bottom:6px;">
+                余额已经不够下注。生存模式不会因为暂时没钱直接结束——<br>
+                先去银行借一笔续命，再去拼今天的指标。
+            </p>
+            <p style="font-size:11.5px; color:#fbbf24; line-height:1.7; margin-bottom:14px;">
+                当前额度：<strong id="brokeCapText">100</strong> 币（余额 10%，余额不足 100 时按 100 紧急额度发放）
+            </p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <button id="brokeLoanBtn" class="action-big-btn" style="background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#1f1300;">
+                    🏦 去银行贷款
+                </button>
+                <button id="brokeHomeBtn" class="action-big-btn" style="background:#1e293b; color:#cbd5e1;">
+                    🏠 先回主页（存档保留）
+                </button>
+                <button data-close="brokeModal" style="background:transparent; border:none; color:#64748b; font-size:12px; cursor:pointer; padding:6px;">
+                    先不借，我再看看
+                </button>
             </div>
         </div>
     </div>
@@ -1876,12 +1902,7 @@
 
                 updateModeBadge();
                 renderSurvivalHud();
-                if (state.mode === "survival" && !state.survivalEnded && netWorth() < 1
-                    && !isSlotSpinning && !isWheelSpinning && !isHorseRacing && !minesActive) {
-                    state.survivalEnded = true;
-                    saveState();
-                    openStartScreen(true, `净资产归零，第 ${state.day || 1} 天结束。`);
-                }
+                maybePromptBroke();
 
                 renderLendContracts();
                 renderHistory();
@@ -1925,15 +1946,22 @@
                 if (el) el.classList.add("hidden");
             }
 
+            function survivalLoanCap() {
+                if (state.mode !== "survival") return Infinity;
+                const cap = Math.floor(state.balance * 0.1);
+                if (state.balance < 100) return Math.max(100, cap);
+                return cap;
+            }
+
             function openLoanModal() {
                 document.getElementById("modalBalanceText").textContent = Math.floor(state.balance).toLocaleString() + " 币";
                 document.getElementById("modalDebtText").textContent = Math.floor(state.debt).toLocaleString() + " 币";
                 const capEl = document.getElementById("loanCapInfo");
                 if (capEl) {
                     if (state.mode === "survival") {
-                        const cap = Math.floor(state.balance * 0.1);
+                        const cap = survivalLoanCap();
                         capEl.style.color = "#fb7185";
-                        capEl.innerHTML = `💀 生存模式额度：最多可借 <strong>${cap.toLocaleString()}</strong> 币（当前余额 ${Math.floor(state.balance).toLocaleString()} 的 10%），超出部分自动按额度发放。`;
+                        capEl.innerHTML = `💀 生存模式额度：最多可借 <strong>${cap.toLocaleString()}</strong> 币（余额的 10%；余额低于 100 时按最低 100 的紧急额度发放），超出部分自动按额度发放。`;
                     } else {
                         capEl.style.color = "#34d399";
                         capEl.innerHTML = `🎲 自由模式：额度不限，借多少就加多少负债（含 10% 利息）。`;
@@ -1944,9 +1972,9 @@
 
             function takeBankLoan(amount) {
                 if (state.mode === "survival") {
-                    const cap = Math.floor(state.balance * 0.1);
+                    const cap = survivalLoanCap();
                     if (cap < 1) {
-                        setTicker(`生存模式额度 = 余额的 10%，当前余额 ${Math.floor(state.balance)} 币，额度不足 1 币，无法借款。`, "#fb7185");
+                        setTicker(`生存模式额度不足 1 币，无法借款。`, "#fb7185");
                         return;
                     }
                     if (amount > cap) {
@@ -1961,6 +1989,7 @@
 
                 playTone(580, "sine", 0.12, 0.07);
                 addHistory("loan", `🏦 银行借款 +${amount}`, amount, `计10%利息，总负债增加 ${totalAddDebt}`);
+                brokePrompted = false;
                 setTicker(`已从银行借入 ${amount.toLocaleString()} 虚拟币（含10%利息，负债 +${totalAddDebt.toLocaleString()}）`, "#fbbf24");
                 document.getElementById("modalBalanceText").textContent = Math.floor(state.balance).toLocaleString() + " 币";
                 document.getElementById("modalDebtText").textContent = Math.floor(state.debt).toLocaleString() + " 币";
@@ -2975,6 +3004,7 @@
 
             function startGame(mode) {
                 const isSurvival = mode === "survival";
+                brokePrompted = false;
                 state = {
                     mode: isSurvival ? "survival" : "free",
                     balance: INITIAL_BALANCE,
@@ -3256,6 +3286,7 @@
                     state.dayStartBalance = nw;
                     state.dayTarget = nextTarget;
                     state.dayDeadline = Date.now() + DAY_SECONDS * 1000;
+                    brokePrompted = false;
                     addHistory("win", `🎯 第 ${finishedDay} 天达标`, 0,
                         `净资产 ${Math.floor(nw).toLocaleString()} ≥ 目标 ${target.toLocaleString()} · 第 ${state.day} 天目标 ${nextTarget.toLocaleString()}`);
                     setTicker(`🎯 第 ${finishedDay} 天达标！进入第 ${state.day} 天：新目标 ${nextTarget.toLocaleString()} 币（昨日余额 × 5.5），限时 5 分钟。`, "#34d399");
@@ -3311,6 +3342,22 @@
                 }
                 renderSurvivalHud();
                 if (Date.now() >= state.dayDeadline) endSurvivalDay();
+            }
+
+let brokePrompted = false;
+
+            function maybePromptBroke() {
+                if (state.mode !== "survival" || state.survivalEnded) return;
+                if (brokePrompted) return;
+                if (state.balance >= 10) { brokePrompted = false; return; }
+                if (isSlotSpinning || isWheelSpinning || isHorseRacing || minesActive) return;
+                const ov = document.getElementById("startOverlay");
+                if (ov && !ov.classList.contains("hidden")) return;
+                brokePrompted = true;
+                const capEl = document.getElementById("brokeCapText");
+                if (capEl) capEl.textContent = survivalLoanCap().toLocaleString();
+                openModal("brokeModal");
+                setTicker("💸 余额不足下注了，生存模式不会直接结束——先去银行贷款续命。", "#fbbf24");
             }
 
 /* ================= 主页与存档 ================= */
@@ -3522,6 +3569,17 @@
 
                 const nextDayBtn = document.getElementById("nextDayBtn");
                 if (nextDayBtn) nextDayBtn.onclick = advanceDayManually;
+
+                const brokeLoanBtn = document.getElementById("brokeLoanBtn");
+                if (brokeLoanBtn) brokeLoanBtn.onclick = () => {
+                    closeModal("brokeModal");
+                    openLoanModal();
+                };
+                const brokeHomeBtn = document.getElementById("brokeHomeBtn");
+                if (brokeHomeBtn) brokeHomeBtn.onclick = () => {
+                    closeModal("brokeModal");
+                    backToHome(false);
+                };
 
                 document.getElementById("homeBtn").onclick = () => {
                     playTone(520, "sine", 0.06, 0.05);
