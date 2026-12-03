@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>上报通道自检</title>
+<style>
+  body{margin:0;background:#070b14;color:#e8edf6;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:20px;line-height:1.7;}
+  h1{font-size:18px;margin:0 0 6px;}
+  .sub{font-size:12px;color:#8b9ab3;margin-bottom:18px;}
+  .card{background:#121a2b;border:1px solid #22304a;border-radius:14px;padding:16px;margin-bottom:14px;}
+  .big{font-size:20px;font-weight:800;margin-bottom:6px;line-height:1.4;}
+  .ok{color:#34d399;} .bad{color:#fb7185;} .wait{color:#fbbf24;}
+  .kv{font-size:12px;color:#8b9ab3;word-break:break-all;}
+  button{margin-top:4px;background:#fbbf24;color:#0b1020;border:none;border-radius:10px;padding:12px 20px;font-size:15px;font-weight:800;}
+</style>
+</head>
+<body>
+  <h1>上报通道自检</h1>
+  <div class="sub">打开后看这行大字是什么，截图发回去就行</div>
+
+  <div class="card">
+    <div class="big wait" id="status">正在检测…</div>
+    <div class="kv" id="detail">最多等 5 秒</div>
+  </div>
+
+  <div class="card">
+    <div class="kv">设备号（本机随机，不含身份信息）</div>
+    <div class="kv" id="vid">-</div>
+    <div class="kv" style="margin-top:8px;">浏览器</div>
+    <div class="kv" id="ua">-</div>
+  </div>
+
+  <button id="retry">重新检测</button>
+
+<script>
+(function () {
+  var EP = "https://casino-telemetry.3300671044.workers.dev/evt";
+  var K = "neon_vid";
+  function vid() {
+    var v = localStorage.getItem(K);
+    if (!v) { v = "v" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); try { localStorage.setItem(K, v); } catch (e) {} }
+    return v;
+  }
+  function b64url(s) { try { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); } catch (e) { return ""; } }
+
+  var $s = document.getElementById("status"), $d = document.getElementById("detail");
+  $s.className = "big wait"; $s.textContent = "正在检测…"; $d.textContent = "最多等 5 秒";
+  document.getElementById("vid").textContent = vid();
+  document.getElementById("ua").textContent = navigator.userAgent;
+
+  var done = false;
+  function success() {
+    if (done) return; done = true;
+    $s.className = "big ok"; $s.textContent = "✅ 上报通道正常，已记录";
+    $d.textContent = "服务器收到了这台设备的数据，直接去玩就行。";
+  }
+  function fail(reason) {
+    if (done) return; done = true;
+    $s.className = "big bad"; $s.textContent = "❌ 上报通道被拦截";
+    $d.textContent = "原因：" + reason + "。说明这台设备的网络到不了上报服务器（多半是域名被墙或被代理拦）。";
+  }
+
+  function run() {
+    done = false;
+    $s.className = "big wait"; $s.textContent = "正在检测…";
+    var body = JSON.stringify({ vid: vid(), kind: "ping", ua: navigator.userAgent.slice(0, 180), t: Date.now() });
+    var img = new Image();
+    img.onload = success;
+    img.onerror = function () {
+      // 图片信标失败，再试一次 text/plain POST
+      try {
+        fetch(EP, { method: "POST", body: body, headers: { "Content-Type": "text/plain;charset=UTF-8" }, keepalive: true })
+          .then(function (r) { r.ok ? success() : fail("POST 返回 " + r.status); })
+          .catch(function () { fail("图片信标和 POST 都失败（网络/DNS 拦截）"); });
+      } catch (e) { fail("浏览器禁止请求"); }
+    };
+    img.src = EP + "?d=" + encodeURIComponent(b64url(body)) + "&r=" + Math.random();
+    setTimeout(function () { if (!done) fail("5 秒无响应（请求被墙或超时）"); }, 5000);
+  }
+
+  document.getElementById("retry").onclick = run;
+  run();
+})();
+</script>
+</body>
+</html>
