@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>霓虹虚拟娱乐城 - 零依赖高爆率完整版</title>
+    <title>珩の虚拟娱乐城 - 零依赖高爆率完整版</title>
     <style>
         :root {
             --bg-main: #070b14;
@@ -1046,6 +1046,7 @@
             padding: 18px; overflow-y: auto;
         }
         .start-overlay.hidden { display: none; }
+        #appRoot.pre-start { display: none; }
         .start-box {
             width: 100%; max-width: 720px;
             background: linear-gradient(160deg, #0b1220, #080d18);
@@ -1085,6 +1086,37 @@
 
         /* ===== 踩地雷 ===== */
         .mines-wrap { margin-top: 6px; display: flex; justify-content: center; }
+        .mines-track {
+            display: flex; align-items: center; justify-content: center;
+            gap: 8px; width: 100%; padding: 14px 10px; flex-wrap: nowrap; overflow-x: auto;
+        }
+        .mine-step {
+            position: relative; width: 70px; min-width: 60px; aspect-ratio: 1 / 1;
+            border-radius: 16px; border: 2px solid #334155;
+            background: linear-gradient(180deg, #172033, #0b1220);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 4px; transition: all 0.18s ease;
+        }
+        .mine-step .step-no { font-size: 10px; color: #64748b; font-weight: 800; }
+        .mine-step .step-icon { font-size: 22px; line-height: 1; filter: grayscale(0.4); opacity: 0.6; }
+        .mine-step.passed { border-color: rgba(52,211,153,0.6); background: rgba(16,185,129,0.14); }
+        .mine-step.passed .step-icon { opacity: 1; filter: none; }
+        .mine-step.current { border-color: #38bdf8; box-shadow: 0 0 18px rgba(56,189,248,0.45); transform: translateY(-4px); }
+        .mine-step.current .step-icon { opacity: 1; filter: none; }
+        .mine-step.shown-mine { border-color: rgba(251,113,133,0.5); background: rgba(244,63,94,0.12); }
+        .mine-step.shown-mine .step-icon { opacity: 1; filter: none; }
+        .mine-step.boom { border-color: #fb7185; background: rgba(244,63,94,0.38); box-shadow: 0 0 22px rgba(251,113,133,0.6); animation: boomShake 0.4s ease 2; }
+        @keyframes boomShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px) rotate(-2deg); } 75% { transform: translateX(4px) rotate(2deg); } }
+        .survival-hud {
+            margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+            border: 1px solid rgba(251,113,133,0.35); background: rgba(244,63,94,0.10);
+            display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+        }
+        .survival-hud.hidden { display: none; }
+        .sh-item { font-size: 12.5px; color: #cbd5e1; font-weight: 700; }
+        .sh-item strong { color: #fb7185; font-variant-numeric: tabular-nums; }
+        .sh-bar { flex: 1 1 160px; height: 8px; border-radius: 999px; background: #1e293b; overflow: hidden; min-width: 120px; }
+        .sh-bar > div { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #fb7185, #fbbf24); transition: width 0.3s ease; }
         .mines-grid {
             display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
             width: 100%; max-width: 400px;
@@ -1122,17 +1154,17 @@
         <span>纯虚拟积分娱乐模拟 · 所有筹码均为无任何现实价值的假钱 · 高爆率街机体验，请远离真实赌博</span>
     </div>
 
-    <div class="container">
+    <div class="container pre-start" id="appRoot">
         <header class="top-header">
             <div class="brand-group">
                 <div class="brand-logo">🎰</div>
                 <div>
                     <div class="brand-title-row">
-                        <h1 class="brand-title">霓虹虚拟娱乐城</h1>
+                        <h1 class="brand-title">珩の虚拟娱乐城</h1>
                         <span class="badge-high-win">零依赖高爆版</span>
                         <span id="modeBadge" class="tag-mini" style="background:rgba(52,211,153,0.16); color:#34d399;">🎲 自由模式</span>
                     </div>
-                    <p class="brand-sub">初始 500 币 · 双模式 · 随机赔率 · 五大玩法</p>
+                    <p class="brand-sub">初始 500 币 · 生存/自由双模式 · 随机赔率 · 五大玩法</p>
                 </div>
             </div>
 
@@ -1181,13 +1213,20 @@
         <div class="live-ticker">
             <div id="globalTickerMsg" class="ticker-msg">
                 <span>📢</span>
-                <span>欢迎来到霓虹虚拟娱乐城！初始 500 虚拟币已到账，请选择任意街机开始游玩！</span>
+                <span>欢迎来到珩の虚拟娱乐城！初始 500 虚拟币已到账，请选择任意街机开始游玩！</span>
             </div>
             <div class="ticker-stats">
                 <span>总局数: <strong id="statSpins" style="color:#f8fafc;">0</strong></span>
                 <span>胜率: <strong id="statWinRate" style="color:#34d399;">0%</strong></span>
                 <span>净盈亏: <strong id="statNetProfit" style="color:#fbbf24;">0</strong></span>
             </div>
+        </div>
+
+        <div id="survivalHud" class="survival-hud hidden">
+            <div class="sh-item">💀 第 <strong id="shDay">1</strong> 天</div>
+            <div class="sh-item">🎯 今日目标 <strong id="shTarget">2,000</strong> 币</div>
+            <div class="sh-item">⏳ 剩余 <strong id="shTimer">05:00</strong></div>
+            <div class="sh-bar"><div id="shProgress"></div></div>
         </div>
 
         <div class="main-grid">
@@ -1381,14 +1420,14 @@
                 <section id="panel-mines" class="game-card hidden">
                     <div class="game-header">
                         <div>
-                            <h2 class="game-title">🧨 随机踩地雷 <span class="badge-high-win">25 格 · 3 雷 · 倍数逐格涨</span></h2>
-                            <p class="game-desc">开始后随机埋雷，每开一个安全格倍数上涨：1.5x → 1.8x → 2.1x ……，随时收手兑现；踩到雷本金全损。</p>
+                            <h2 class="game-title">🧨 踩地雷 · 六步生死路 <span class="badge-high-win">6 格 · 2 雷 · 每步 +0.3x</span></h2>
+                            <p class="game-desc">一条路只有 6 格，里面随机埋 2 颗雷。你只能一路往前走：每安全过一格倍数 +0.3（1.5x → 1.8x …），随时可收手兑现；踩到雷本金全损。</p>
                         </div>
                         <span id="minesMultLabel" class="chip-btn" style="color:#fbbf24; border:1px solid rgba(251,191,36,0.35);">当前 1.00x</span>
                     </div>
 
                     <div class="mines-wrap">
-                        <div id="minesGrid" class="mines-grid"></div>
+                        <div id="minesTrack" class="mines-track"></div>
                     </div>
 
                     <div class="bet-bar" style="margin-top:16px;">
@@ -1403,11 +1442,12 @@
                     </div>
 
                     <div class="mines-actions">
-                        <button id="minesStartBtn" class="action-big-btn">🧨 开始布雷 (投入 <span id="minesBetLabel">10</span> 币)</button>
+                        <button id="minesStartBtn" class="action-big-btn">🧨 起步下注 (投入 <span id="minesBetLabel">10</span> 币)</button>
+                        <button id="minesWalkBtn" class="action-big-btn" style="background:linear-gradient(135deg, #38bdf8, #22d3ee); color:#06283d;" disabled>👣 向前走一步</button>
                         <button id="minesCashBtn" class="action-big-btn" style="background:linear-gradient(135deg, #f59e0b, #fbbf24); color:#1f1300;" disabled>💰 收手兑现 (1.00x)</button>
                     </div>
 
-                    <div id="minesStatusText" class="status-screen">下注后点「开始布雷」，然后逐格点开。</div>
+                    <div id="minesStatusText" class="status-screen">下注后点「起步下注」，然后一步一路往前走。</div>
                 </section>
             </div>
 
@@ -1441,7 +1481,7 @@
     <div id="startOverlay" class="start-overlay">
         <div class="start-box">
             <div id="startMain">
-                <div class="start-title">🌃 霓虹虚拟娱乐城</div>
+                <div class="start-title">🌃 珩の虚拟娱乐城</div>
                 <p class="start-sub">胜率与赔率每局随机浮动 · 五大玩法 · 初始 500 虚拟币</p>
                 <div class="mode-grid">
                     <div class="mode-card free" data-mode="free">
@@ -1457,17 +1497,19 @@
                     <div class="mode-card survival" data-mode="survival">
                         <div class="mode-icon">💀</div>
                         <div class="mode-name">生存模式</div>
-                        <p class="mode-desc">有压力的挑战：额度受限，只能靠技术和运气活下去。</p>
+                        <p class="mode-desc">限时闯关：每天 5 分钟，必须在时限内赚到目标金额才能活到第二天。</p>
                         <ul class="mode-list">
-                            <li>初始 500 币</li>
+                            <li>初始 500 币 · 第 1 天目标 2,000 币</li>
+                            <li>第 2 天起：目标 = 昨日余额 × 5.5（2000 → 11000 → 60500 …）</li>
+                            <li>每天限时 5 分钟，未达标即生存结束</li>
                             <li>贷款额度 = 当前余额的 10%</li>
-                            <li>余额归零 → 生存结束并结算战绩</li>
                         </ul>
                     </div>
                 </div>
                 <div class="start-note">
-                    新增 🧨 踩地雷：25 格随机埋 3 颗雷，安全格倍数 1.5x → 1.8x → 2.1x ……
-                    <br>每格 +0.3，涨到 3.6x 之后改为每格 +0.03。
+                    🧨 踩地雷（六步生死路）：6 格路上随机埋 2 颗雷，只能一路往前走。
+                    <br>每安全过一格倍数 +0.3：1.5x → 1.8x → 2.1x ……，随时可收手兑现。
+                    <br>💀 生存模式：每天 5 分钟，第 1 天目标 2,000 币，达标后目标按昨日余额 × 5.5 递增。
                     <br><span style="color:#94a3b8;">选择任意模式都会重新开局：余额回到 500 币、负债清零。</span>
                 </div>
             </div>
@@ -1658,7 +1700,11 @@
                 netProfit: 0,
                 lentContracts: [],
                 history: [],
-                survivalEnded: false
+                survivalEnded: false,
+                day: 1,
+                dayTarget: 0,
+                dayStartBalance: INITIAL_BALANCE,
+                dayDeadline: 0
             };
 
             function saveState() {
@@ -1746,11 +1792,12 @@
                 netEl.style.color = state.netProfit >= 0 ? "#34d399" : "#fb7185";
 
                 updateModeBadge();
+                renderSurvivalHud();
                 if (state.mode === "survival" && !state.survivalEnded && state.balance < 1
                     && !isSlotSpinning && !isWheelSpinning && !isHorseRacing && !minesActive) {
                     state.survivalEnded = true;
                     saveState();
-                    openStartScreen(true);
+                    openStartScreen(true, `余额归零，第 ${state.day || 1} 天结束。`);
                 }
 
                 renderLendContracts();
@@ -1863,6 +1910,7 @@
 
             function executeResetAll() {
                 const keepMode = state.mode || "free";
+                const isSurv = keepMode === "survival";
                 state = {
                     mode: keepMode,
                     balance: INITIAL_BALANCE,
@@ -1872,8 +1920,19 @@
                     netProfit: 0,
                     lentContracts: [],
                     history: [],
-                    survivalEnded: false
+                    survivalEnded: false,
+                    day: 1,
+                    dayTarget: isSurv ? DAY1_TARGET : 0,
+                    dayStartBalance: INITIAL_BALANCE,
+                    dayDeadline: isSurv ? Date.now() + DAY_SECONDS * 1000 : 0
                 };
+                minesActive = false;
+                minesPos = 0;
+                minesBoomStep = -1;
+                minesMineIdx = [];
+                minesBet = 10;
+                renderMinesTrack(false);
+                updateMinesPanel();
                 document.getElementById("startOverlay").classList.add("hidden");
                 document.getElementById("startMain").classList.remove("hidden");
                 document.getElementById("startGameOver").classList.add("hidden");
@@ -2798,26 +2857,32 @@
                 }
             }
 
-            function openStartScreen(over) {
+            function openStartScreen(over, reason) {
                 const overlay = document.getElementById("startOverlay");
                 if (!overlay) return;
                 overlay.classList.remove("hidden");
+                const app = document.getElementById("appRoot");
+                if (app) app.classList.add("pre-start");
                 document.getElementById("startMain").classList.toggle("hidden", !!over);
                 document.getElementById("startGameOver").classList.toggle("hidden", !over);
                 if (over) {
                     const rounds = state.totalSpins;
                     const rate = rounds > 0 ? Math.round((state.totalWins / rounds) * 100) : 0;
                     const net = Math.floor(state.netProfit);
+                    const sub = document.querySelector("#startGameOver .start-sub");
+                    if (sub) sub.textContent = reason || "余额已归零，这一局到此为止。";
                     document.getElementById("gameOverStats").innerHTML =
-                        `<div>存活局数 <strong style="color:#f8fafc;">${rounds}</strong></div>
+                        `<div>存活天数 <strong style="color:#f8fafc;">${state.day || 1} 天</strong></div>
+                         <div>总局数 <strong style="color:#f8fafc;">${rounds}</strong></div>
                          <div>胜率 <strong style="color:#34d399;">${rate}%</strong></div>
                          <div>净盈亏 <strong style="color:${net >= 0 ? "#34d399" : "#fb7185"};">${net >= 0 ? "+" : ""}${net.toLocaleString()}</strong></div>`;
                 }
             }
 
             function startGame(mode) {
+                const isSurvival = mode === "survival";
                 state = {
-                    mode: mode === "survival" ? "survival" : "free",
+                    mode: isSurvival ? "survival" : "free",
                     balance: INITIAL_BALANCE,
                     debt: 0,
                     totalSpins: 0,
@@ -2825,11 +2890,15 @@
                     netProfit: 0,
                     lentContracts: [],
                     history: [],
-                    survivalEnded: false
+                    survivalEnded: false,
+                    day: 1,
+                    dayTarget: isSurvival ? DAY1_TARGET : 0,
+                    dayStartBalance: INITIAL_BALANCE,
+                    dayDeadline: isSurvival ? Date.now() + DAY_SECONDS * 1000 : 0
                 };
                 minesActive = false;
-                minesOpened = [];
-                minesSafeCount = 0;
+                minesPos = 0;
+                minesBoomStep = -1;
                 minesMineIdx = [];
                 setSlotBet(10);
                 setWheelBet(10);
@@ -2843,40 +2912,38 @@
                 document.getElementById("wheelStatusText").textContent = "新局开始！每局扇区权重随机";
                 document.getElementById("horseStatusText").textContent = "新局开始！请选择冠军赛马";
                 document.getElementById("plinkoStatusText").textContent = "新局开始！落槽倍数每球随机浮动";
-                document.getElementById("minesStatusText").textContent = "下注后点「开始布雷」，然后逐格点开。";
+                document.getElementById("minesStatusText").textContent = "下注后点「起步下注」，然后一步一路往前走。";
                 document.getElementById("minesStatusText").style.color = "#94a3b8";
                 document.getElementById("minesMultLabel").textContent = "当前 1.00x";
-                document.getElementById("minesStartBtn").disabled = false;
-                document.getElementById("minesCashBtn").disabled = true;
-                document.getElementById("minesCashBtn").textContent = "💰 收手兑现 (1.00x)";
-                renderMinesGrid(false, -1);
+                renderMinesTrack(false);
+                updateMinesPanel();
                 addHistory("reset", state.mode === "survival" ? "💀 进入生存模式" : "🎲 进入自由模式", 0,
-                    state.mode === "survival" ? "初始 500 币 · 贷款额度 = 余额的 10%" : "初始 500 币 · 自由借贷");
+                    state.mode === "survival" ? "初始 500 币 · 第 1 天目标 2,000 币 · 限时 5 分钟" : "初始 500 币 · 自由借贷");
                 document.getElementById("startOverlay").classList.add("hidden");
+                const appRoot = document.getElementById("appRoot");
+                if (appRoot) appRoot.classList.remove("pre-start");
                 setTicker(state.mode === "survival"
-                    ? "生存模式开始：初始 500 币，贷款额度 = 当前余额的 10%，余额归零即结束！"
+                    ? "生存模式开始：第 1 天目标 2,000 币，限时 5 分钟；达标后目标 = 昨日余额 × 5.5。贷款额度 = 余额的 10%。"
                     : "自由模式开始：初始 500 币，每局胜率与赔率随机浮动，尽情玩乐！",
                     state.mode === "survival" ? "#fb7185" : "#34d399");
                 saveState();
                 updateAllUI();
             }
 
-            /* ================= 踩地雷 ================= */
-            const MINES_CELLS = 25;
-            const MINES_COUNT = 3;
+            /* ================= 踩地雷 · 六步生死路 ================= */
+            const MINES_STEPS = 6;
+            const MINES_COUNT = 2;
 
             let minesBet = 10;
             let minesActive = false;
             let minesMineIdx = [];
-            let minesOpened = [];
-            let minesSafeCount = 0;
+            let minesPos = 0;
+            let minesBoomStep = -1;
 
-            // 倍数阶梯：1.5 → 1.8 → 2.1 ……（每格 +0.3，超过 3.6x 后每格 +0.03）
-            function minesMultiplier(n) {
-                if (n <= 0) return 1;
-                let m = 1.2;
-                for (let i = 1; i <= n; i++) m += (i <= 8 ? 0.3 : 0.03);
-                return round2(m);
+            // 每安全过一格 +0.3：1.5 → 1.8 → 2.1 → 2.4 → 2.7 → 3.0
+            function minesMultiplier(k) {
+                if (k <= 0) return 1;
+                return round2(1.2 + 0.3 * k);
             }
 
             function setMinesBet(val) {
@@ -2888,35 +2955,38 @@
                 });
             }
 
-            function renderMinesGrid(revealAll, boomIdx) {
-                const grid = document.getElementById("minesGrid");
-                if (!grid) return;
-                grid.innerHTML = "";
-                for (let i = 0; i < MINES_CELLS; i++) {
-                    const cell = document.createElement("button");
-                    cell.type = "button";
-                    cell.className = "mine-cell";
-                    const opened = minesOpened.indexOf(i) >= 0;
+            function renderMinesTrack(revealAll) {
+                const track = document.getElementById("minesTrack");
+                if (!track) return;
+                track.innerHTML = "";
+                for (let i = 0; i < MINES_STEPS; i++) {
+                    const cell = document.createElement("div");
+                    cell.className = "mine-step";
+                    const passed = minesActive ? i < minesPos : (revealAll && minesPos > i);
+                    const isCurrent = minesActive && i === minesPos;
                     const isMine = minesMineIdx.indexOf(i) >= 0;
-                    if (opened && !isMine) {
-                        cell.classList.add("revealed");
-                        cell.textContent = "💎";
-                    } else if (revealAll && isMine) {
-                        cell.classList.add(i === boomIdx ? "boom" : "dim");
-                        cell.textContent = "🧨";
-                    }
-                    if (minesActive && !opened && !revealAll) {
-                        cell.onclick = () => openMineCell(i);
-                    }
-                    grid.appendChild(cell);
+                    let icon = "❔";
+                    if (isMine && revealAll) icon = (i === minesBoomStep) ? "💥" : "🧨";
+                    else if (passed) icon = "💎";
+                    else if (isCurrent) icon = "👣";
+                    cell.innerHTML = `<span class="step-no">${i + 1}</span><span class="step-icon">${icon}</span>`;
+                    if (passed) cell.classList.add("passed");
+                    if (isCurrent) cell.classList.add("current");
+                    if (isMine && revealAll) cell.classList.add("shown-mine");
+                    if (i === minesBoomStep) cell.classList.add("boom");
+                    track.appendChild(cell);
                 }
             }
 
             function updateMinesPanel() {
-                const mult = minesMultiplier(minesSafeCount);
+                const mult = minesMultiplier(minesPos);
                 document.getElementById("minesMultLabel").textContent = `当前 ${mult.toFixed(2)}x`;
+                const startBtn = document.getElementById("minesStartBtn");
+                const walkBtn = document.getElementById("minesWalkBtn");
                 const cashBtn = document.getElementById("minesCashBtn");
-                if (minesActive && minesSafeCount > 0) {
+                startBtn.disabled = minesActive;
+                walkBtn.disabled = !minesActive || minesPos >= MINES_STEPS;
+                if (minesActive && minesPos > 0) {
                     cashBtn.disabled = false;
                     cashBtn.textContent = `💰 收手兑现 (${mult.toFixed(2)}x · ${Math.round(minesBet * mult).toLocaleString()} 币)`;
                 } else {
@@ -2927,7 +2997,7 @@
 
             function startMines() {
                 if (minesActive) {
-                    setTicker("本轮还没结算，请继续开格或点「收手兑现」。", "#fbbf24");
+                    setTicker("这一轮还没结算，继续往前走或点「收手兑现」。", "#fbbf24");
                     return;
                 }
                 if (minesBet <= 0 || state.balance < minesBet) {
@@ -2938,64 +3008,40 @@
                 state.totalSpins += 1;
 
                 minesActive = true;
-                minesOpened = [];
-                minesSafeCount = 0;
+                minesPos = 0;
+                minesBoomStep = -1;
                 minesMineIdx = [];
                 const pool = [];
-                for (let i = 0; i < MINES_CELLS; i++) pool.push(i);
+                for (let i = 0; i < MINES_STEPS; i++) pool.push(i);
                 for (let k = 0; k < MINES_COUNT; k++) {
                     const pick = Math.floor(Math.random() * pool.length);
                     minesMineIdx.push(pool.splice(pick, 1)[0]);
                 }
 
-                document.getElementById("minesStartBtn").disabled = true;
-                document.getElementById("minesStatusText").textContent = `🧨 已随机埋下 ${MINES_COUNT} 颗地雷，点开任意格子开始。`;
-                document.getElementById("minesStatusText").style.color = "#fbbf24";
+                const st = document.getElementById("minesStatusText");
+                st.textContent = `🧨 ${MINES_STEPS} 格路上随机埋了 ${MINES_COUNT} 颗雷。点「向前走一步」开始，每过一格倍数 +0.3。`;
+                st.style.color = "#fbbf24";
+                renderMinesTrack(false);
                 updateMinesPanel();
-                renderMinesGrid(false, -1);
                 playTone(420, "triangle", 0.1, 0.05);
                 saveState();
                 updateAllUI();
             }
 
-            function cashOutMines(auto) {
-                if (!minesActive || minesSafeCount <= 0) return;
-                const mult = minesMultiplier(minesSafeCount);
-                const payout = Math.round(minesBet * mult);
-                const net = payout - minesBet;
-                state.balance += payout;
-                state.totalWins += 1;
-                state.netProfit += net;
-                minesActive = false;
-
-                playWinSound(mult >= 3);
-                spawnFloatScore(`+${payout.toLocaleString()} 🪙 (${mult.toFixed(2)}x)`, document.getElementById("minesGrid"));
-                addHistory("win", `🧨 踩地雷 ${mult.toFixed(2)}x`, net, `开 ${minesSafeCount} 格 · 投入 ${minesBet} 返还 ${payout}`);
-                setTicker(`${auto ? "全盘扫空自动结算" : "成功收手"}：踩地雷 ${mult.toFixed(2)}x，兑现 ${payout.toLocaleString()} 币。`, "#34d399");
-                document.getElementById("minesStatusText").textContent = `${auto ? "🎉 安全格全开，自动结算！" : "💰 已收手兑现！"} ${mult.toFixed(2)}x → ${payout.toLocaleString()} 币`;
-                document.getElementById("minesStatusText").style.color = "#34d399";
-                renderMinesGrid(true, -1);
-                document.getElementById("minesStartBtn").disabled = false;
-                updateMinesPanel();
-                if (minesBet > state.balance) setMinesBet(state.balance > 0 ? Math.min(10, Math.floor(state.balance)) : 10);
-                accelerateContracts(5);
-                saveState();
-                updateAllUI();
-            }
-
-            function openMineCell(i) {
-                if (!minesActive || minesOpened.indexOf(i) >= 0) return;
-                if (minesMineIdx.indexOf(i) >= 0) {
+            function walkMines() {
+                if (!minesActive) return;
+                const step = minesPos;
+                if (minesMineIdx.indexOf(step) >= 0) {
                     minesActive = false;
-                    minesOpened.push(i);
-                    playTone(150, "sawtooth", 0.32, 0.09);
-                    renderMinesGrid(true, i);
+                    minesBoomStep = step;
                     state.netProfit -= minesBet;
-                    document.getElementById("minesStatusText").textContent = `💥 踩雷！${MINES_COUNT} 颗雷随机分布，本金 ${minesBet.toLocaleString()} 币全损。`;
-                    document.getElementById("minesStatusText").style.color = "#fb7185";
-                    addHistory("loss", "🧨 踩地雷阵亡", -minesBet, `第 ${minesOpened.length} 格踩雷 · 投入 ${minesBet}`);
-                    setTicker(`🧨 踩到地雷，损失 ${minesBet.toLocaleString()} 币！`, "#fb7185");
-                    document.getElementById("minesStartBtn").disabled = false;
+                    playTone(150, "sawtooth", 0.32, 0.09);
+                    renderMinesTrack(true);
+                    const st = document.getElementById("minesStatusText");
+                    st.textContent = `💥 第 ${step + 1} 格踩雷！本金 ${minesBet.toLocaleString()} 币全损。`;
+                    st.style.color = "#fb7185";
+                    addHistory("loss", "🧨 踩地雷阵亡", -minesBet, `第 ${step + 1} 格踩雷 · 投入 ${minesBet}`);
+                    setTicker(`🧨 第 ${step + 1} 格踩到地雷，损失 ${minesBet.toLocaleString()} 币！`, "#fb7185");
                     updateMinesPanel();
                     if (minesBet > state.balance) setMinesBet(state.balance > 0 ? Math.min(10, Math.floor(state.balance)) : 10);
                     accelerateContracts(5);
@@ -3004,23 +3050,114 @@
                     return;
                 }
 
-                minesOpened.push(i);
-                minesSafeCount += 1;
-                playTone(540 + minesSafeCount * 40, "sine", 0.06, 0.05);
-                const mult = minesMultiplier(minesSafeCount);
-                document.getElementById("minesStatusText").textContent = `✅ 第 ${minesSafeCount} 格安全！倍数升至 ${mult.toFixed(2)}x，可继续开格或收手。`;
-                document.getElementById("minesStatusText").style.color = "#34d399";
+                minesPos += 1;
+                minesBoomStep = -1;
+                playTone(540 + minesPos * 40, "sine", 0.07, 0.05);
+                renderMinesTrack(false);
                 updateMinesPanel();
-                renderMinesGrid(false, -1);
-                if (minesSafeCount >= MINES_CELLS - MINES_COUNT) {
+                if (minesPos >= MINES_STEPS) {
                     cashOutMines(true);
                     return;
                 }
+                const mult = minesMultiplier(minesPos);
+                const st = document.getElementById("minesStatusText");
+                st.textContent = `✅ 过了第 ${minesPos} 格！倍数升到 ${mult.toFixed(2)}x，还能再走 ${MINES_STEPS - minesPos} 格。`;
+                st.style.color = "#34d399";
                 saveState();
                 updateAllUI();
             }
 
-            function bindAllEvents() {
+            function cashOutMines(auto) {
+                if (!minesActive || minesPos <= 0) return;
+                const mult = minesMultiplier(minesPos);
+                const payout = Math.round(minesBet * mult);
+                const net = payout - minesBet;
+                state.balance += payout;
+                state.totalWins += 1;
+                state.netProfit += net;
+                minesActive = false;
+                minesBoomStep = -1;
+
+                playWinSound(mult >= 2.4);
+                spawnFloatScore(`+${payout.toLocaleString()} 🪙 (${mult.toFixed(2)}x)`, document.getElementById("minesTrack"));
+                addHistory("win", `🧨 踩地雷 ${mult.toFixed(2)}x`, net, `走过 ${minesPos} 格 · 投入 ${minesBet} 返还 ${payout}`);
+                setTicker(`${auto ? "六格走完自动结算" : "成功收手"}：踩地雷 ${mult.toFixed(2)}x，兑现 ${payout.toLocaleString()} 币。`, "#34d399");
+                const st = document.getElementById("minesStatusText");
+                st.textContent = `${auto ? "🎉 走完全程！" : "💰 已收手兑现！"} ${mult.toFixed(2)}x → ${payout.toLocaleString()} 币`;
+                st.style.color = "#34d399";
+                renderMinesTrack(true);
+                updateMinesPanel();
+                if (minesBet > state.balance) setMinesBet(state.balance > 0 ? Math.min(10, Math.floor(state.balance)) : 10);
+                accelerateContracts(5);
+                saveState();
+                updateAllUI();
+            }
+
+            /* ================= 生存模式：天数 / 目标 / 5 分钟限时 ================= */
+            const DAY_SECONDS = 300;
+            const DAY1_TARGET = 2000;
+            const TARGET_RATIO = 5.5;
+
+            function renderSurvivalHud() {
+                const hud = document.getElementById("survivalHud");
+                if (!hud) return;
+                if (state.mode !== "survival" || state.survivalEnded) {
+                    hud.classList.add("hidden");
+                    return;
+                }
+                hud.classList.remove("hidden");
+                const left = Math.max(0, (state.dayDeadline || 0) - Date.now());
+                const mm = String(Math.floor(left / 60000)).padStart(2, "0");
+                const ss = String(Math.floor((left % 60000) / 1000)).padStart(2, "0");
+                document.getElementById("shDay").textContent = state.day || 1;
+                document.getElementById("shTarget").textContent = Math.floor(state.dayTarget || DAY1_TARGET).toLocaleString();
+                const t = document.getElementById("shTimer");
+                t.textContent = `${mm}:${ss}`;
+                t.style.color = left <= 60000 ? "#fb7185" : "#fbbf24";
+                const startBal = state.dayStartBalance || INITIAL_BALANCE;
+                const span = Math.max(1, (state.dayTarget || DAY1_TARGET) - startBal);
+                const pct = Math.max(0, Math.min(100, ((state.balance - startBal) / span) * 100));
+                document.getElementById("shProgress").style.width = pct + "%";
+            }
+
+            function endSurvivalDay() {
+                if (state.mode !== "survival" || state.survivalEnded) return;
+                const target = state.dayTarget || DAY1_TARGET;
+                if (state.balance >= target) {
+                    const finishedDay = state.day || 1;
+                    const nextTarget = Math.max(Math.round(state.balance * TARGET_RATIO), target + 1);
+                    state.day = finishedDay + 1;
+                    state.dayStartBalance = state.balance;
+                    state.dayTarget = nextTarget;
+                    state.dayDeadline = Date.now() + DAY_SECONDS * 1000;
+                    addHistory("win", `🎯 第 ${finishedDay} 天达标`, 0,
+                        `余额 ${Math.floor(state.balance).toLocaleString()} ≥ 目标 ${target.toLocaleString()} · 第 ${state.day} 天目标 ${nextTarget.toLocaleString()}`);
+                    setTicker(`🎯 第 ${finishedDay} 天达标！进入第 ${state.day} 天：新目标 ${nextTarget.toLocaleString()} 币（昨日余额 × 5.5），限时 5 分钟。`, "#34d399");
+                    playWinSound(true);
+                    saveState();
+                    updateAllUI();
+                } else {
+                    state.survivalEnded = true;
+                    saveState();
+                    openStartScreen(true, `第 ${state.day || 1} 天 5 分钟到，余额 ${Math.floor(state.balance).toLocaleString()} 币，未达到目标 ${target.toLocaleString()} 币。`);
+                }
+            }
+
+            function tickSurvival() {
+                if (state.mode !== "survival" || state.survivalEnded) {
+                    renderSurvivalHud();
+                    return;
+                }
+                renderSurvivalHud();
+                if (!state.dayDeadline) {
+                    state.dayDeadline = Date.now() + DAY_SECONDS * 1000;
+                    saveState();
+                    return;
+                }
+                if (Date.now() >= state.dayDeadline) endSurvivalDay();
+            }
+
+function bindAllEvents() {
                 document.querySelectorAll(".tab-btn").forEach(btn => {
                     btn.onclick = () => {
                         const target = btn.dataset.tab;
@@ -3136,6 +3273,7 @@
                     document.getElementById("minesBetLabel").textContent = `${Math.floor(state.balance).toLocaleString()} (梭哈)`;
                 };
                 document.getElementById("minesStartBtn").onclick = startMines;
+                document.getElementById("minesWalkBtn").onclick = walkMines;
                 document.getElementById("minesCashBtn").onclick = () => cashOutMines(false);
 
                 document.getElementById("openModeBtn").onclick = () => {
@@ -3155,8 +3293,9 @@
             drawWheelCanvas();
             renderHorseUI();
             initPlinko();
-            renderMinesGrid(false, -1);
+            renderMinesTrack(false);
             updateAllUI();
+            setInterval(tickSurvival, 1000);
             if (!state.mode) {
                 state.balance = INITIAL_BALANCE;
                 state.debt = 0;
