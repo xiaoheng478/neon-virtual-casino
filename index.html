@@ -1468,8 +1468,8 @@
                 <section id="panel-mines" class="game-card hidden">
                     <div class="game-header">
                         <div>
-                            <h2 class="game-title">🧨 踩地雷 · 六步生死路 <span class="badge-high-win">6 格 · 2 雷 · 每步 +0.3x</span></h2>
-                            <p class="game-desc">一条路只有 6 格，里面随机埋 2 颗雷。你只能一路往前走：每安全过一格倍数 +0.3（1.5x → 1.8x …），随时可收手兑现；踩到雷本金全损。</p>
+                            <h2 class="game-title">🧨 踩地雷 · 六步生死路 <span class="badge-high-win">6 格 · 1 雷 · 最高 5.6x</span></h2>
+                            <p class="game-desc">一条路只有 6 格，全路只埋 1 颗雷。每安全过一格倍数往上跳：1.15x → 1.45x → 1.9x → 2.85x → 5.6x，随时可收手兑现；踩到雷本金全损。</p>
                         </div>
                         <span id="minesMultLabel" class="chip-btn" style="color:#fbbf24; border:1px solid rgba(251,191,36,0.35);">当前 1.00x</span>
                     </div>
@@ -1564,7 +1564,7 @@
                     </div>
                 </div>
                 <div class="start-note">
-                    🧨 踩地雷（六步生死路）：6 格路上随机埋 2 颗雷，只能一路往前走。
+                    🧨 踩地雷（六步生死路）：6 格路上随机埋 1 颗雷，只能一路往前走。
                     <br>每安全过一格倍数 +0.3：1.5x → 1.8x → 2.1x ……，随时可收手兑现。
                     <br>💀 生存模式：每天 5 分钟，第 1 天目标 2,000 币，达标后目标按昨日余额 × 5.5 递增。
                     <br><span style="color:#94a3b8;">选择任意模式都会重新开局：余额回到 500 币、负债清零。</span>
@@ -2652,10 +2652,10 @@
                 requestAnimationFrame(step);
             }
             const HORSES = [
-                { id: 1, name: "1号烈焰赤兔", icon: "🐎", odds: 2.2, color: "#f43f5e", speed: 1.07 },
-                { id: 2, name: "2号闪电白龙", icon: "🦄", odds: 3.2, color: "#38bdf8", speed: 1.02 },
-                { id: 3, name: "3号幽灵黑马", icon: "🦓", odds: 4.8, color: "#a855f7", speed: 0.97 },
-                { id: 4, name: "4号黄金神驹", icon: "👑", odds: 8.0, color: "#fbbf24", speed: 0.92 }
+                { id: 1, name: "1号烈焰赤兔", icon: "🐎", odds: 2.2, color: "#f43f5e", speed: 1.02 },
+                { id: 2, name: "2号闪电白龙", icon: "🦄", odds: 3.2, color: "#38bdf8", speed: 1.005 },
+                { id: 3, name: "3号幽灵黑马", icon: "🦓", odds: 4.8, color: "#a855f7", speed: 0.985 },
+                { id: 4, name: "4号黄金神驹", icon: "👑", odds: 8.0, color: "#fbbf24", speed: 0.965 }
             ];
 
             let selectedHorseId = 1;
@@ -2732,16 +2732,6 @@
                 const chosen = HORSES.find(h => h.id === selectedHorseId);
                 const raceOdds = round2(jit(chosen.odds, 0.25));
                 const speedJitter = HORSES.map(() => rnd(0.9, 1.1));
-                // 冠军按赔率反推概率（RTP≈90%，比真实赛马略友好），再按概率抽一次
-                const rawP = HORSES.map(h => 0.97 / h.odds);
-                const pSum = rawP.reduce((a, b) => a + b, 0);
-                const winP = rawP.map(x => x / pSum);
-                let acc = Math.random(), winnerIdx = 0;
-                for (let i = 0; i < winP.length; i++) {
-                    if (acc < winP[i]) { winnerIdx = i; break; }
-                    acc -= winP[i];
-                    winnerIdx = i;
-                }
                 state.balance -= bet;
                 state.totalSpins += 1;
                 updateAllUI();
@@ -2757,13 +2747,10 @@
                     let maxP = -1;
 
                     HORSES.forEach((h, i) => {
-                        const isPick = h.id === chosen.id;
-                        const isWinner = i === winnerIdx;
-                        const nitro = Math.random() < (isWinner ? 0.55 : 0.12);
-                        const step = (Math.random() * 1.7 + 0.5) * h.speed * speedJitter[i] * (nitro ? 1.75 : 1) * (isWinner ? 1.18 : 1) + (isPick ? 0.05 : 0);
-                        // 非冠军在终点前压速，避免出现"并列冲线"造成冠军错乱
-                        const limit = isWinner ? 100 : 96;
-                        pos[i] = Math.min(limit, pos[i] + step);
+                        // 纯速度竞速：步长 = 马速 × 随机步频 × 赛前抖动 × 冲刺加成，谁先到 100 谁赢
+                        const nitro = Math.random() < 0.12;
+                        const step = (Math.random() * 1.7 + 0.5) * h.speed * speedJitter[i] * (nitro ? 1.75 : 1);
+                        pos[i] = Math.min(100, pos[i] + step);
 
                         const nitroEl = document.getElementById(`horseNitro_${i}`);
                         if (nitro && pos[i] < 98) nitroEl.classList.remove("hidden");
@@ -3109,7 +3096,7 @@
 
             /* ================= 踩地雷 · 六步生死路 ================= */
             const MINES_STEPS = 6;
-            const MINES_COUNT = 2;
+            const MINES_COUNT = 1;
 
             let minesBet = 10;
             let minesActive = false;
@@ -3117,10 +3104,12 @@
             let minesPos = 0;
             let minesBoomStep = -1;
 
-            // 每安全过一格 +0.3：1.5 → 1.8 → 2.1 → 2.4 → 2.7 → 3.0
+            // 1 颗雷 / 6 格：活过 k 格的概率 = (6-k)/6，倍数按倒数给（略留抽水）
+            // 1.15x → 1.45x → 1.9x → 2.85x → 5.6x（第 6 格必踩，只能在前 5 格收手）
+            const MINES_MULTS = [1, 1.15, 1.45, 1.9, 2.85, 5.6, 5.6];
             function minesMultiplier(k) {
                 if (k <= 0) return 1;
-                return round2(1.2 + 0.3 * k);
+                return MINES_MULTS[Math.min(k, MINES_MULTS.length - 1)];
             }
 
             function setMinesBet(val) {
@@ -3196,7 +3185,7 @@
                 }
 
                 const st = document.getElementById("minesStatusText");
-                st.textContent = `🧨 ${MINES_STEPS} 格路上随机埋了 ${MINES_COUNT} 颗雷。点「向前走一步」开始，每过一格倍数 +0.3。`;
+                st.textContent = `🧨 ${MINES_STEPS} 格路上只埋了 1 颗雷。点「向前走一步」开始，活得越久倍数越狠：1.15x → 1.45x → 1.9x → 2.85x → 5.6x。`;
                 st.style.color = "#fbbf24";
                 renderMinesTrack(false);
                 updateMinesPanel();
