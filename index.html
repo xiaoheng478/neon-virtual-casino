@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>霓虹虚拟娱乐城 - 零依赖高爆率完整版</title>
+    <style>
+        :root {
+            --bg-main: #070b14;
+            --bg-card: #0f172a;
+            --bg-panel: #151f38;
+            --bg-input: #090e1a;
+            --border-subtle: #1e293b;
+            --border-glow: rgba(251, 191, 36, 0.45);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --gold: #fbbf24;
+            --gold-dark: #d97706;
+            --emerald: #10b981;
+            --emerald-bright: #34d399;
+            --rose: #f43f5e;
+            --cyan: #22d3ee;
+            --purple: #a855f7;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            background-image:
+                radial-gradient(circle at 12% 8%, rgba(168, 85, 247, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 88% 85%, rgba(251, 191, 36, 0.12) 0%, transparent 42%);
+            min-height: 100vh;
+            line-height: 1.5;
+            padding-bottom: 48px;
+            overflow-x: hidden;
+        }
+
+        button {
+            font-family: inherit;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            transition: transform 0.12s ease, filter 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .disclaimer-banner {
+            background: linear-gradient(90deg, rgba(217, 119, 6, 0.22), rgba(168, 85, 247, 0.22), rgba(217, 119, 6, 0.22));
+            border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+            padding: 9px 16px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fde68a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald-bright);
+            box-shadow: 0 0 8px var(--emerald-bright);
+            animation: pulseAnim 1.5s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes pulseAnim {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.35); }
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 18px 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .top-header {
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 18px 20px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fbbf24, #ea580c, #e11d48);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .brand-title {
+            font-size: 21px;
+            font-weight: 900;
+            background: linear-gradient(90deg, #fef08a, #fbbf24, #fb923c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .badge-high-win {
+            font-size: 11px;
+            font-weight: 700;
+            color: #6ee7b7;
+            background: rgba(16, 185, 129, 0.16);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .finance-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 8px 14px;
+            min-width: 125px;
+        }
+
+        .stat-box.emerald {
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.15);
+        }
+
+        .stat-box.rose {
+            border-color: rgba(244, 63, 94, 0.45);
+        }
+
+        .stat-box.cyan {
+            border-color: rgba(34, 211, 238, 0.45);
+            cursor: pointer;
+        }
+
+        .stat-box.cyan:hover {
+            border-color: var(--cyan);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .stat-value {
+            font-size: 21px;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            margin-top: 2px;
+        }
+
+        .val-emerald { color: var(--emerald-bright); }
+        .val-rose { color: #fb7185; }
+        .val-cyan { color: var(--cyan); }
+
+        .tag-mini {
+            font-size: 10px;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .tag-interest {
+            background: rgba(244, 63, 94, 0.25);
+            color: #fda4af;
+        }
+
+        .tag-ready {
+            background: var(--emerald);
+            color: #052e16;
+            animation: pulseAnim 1s infinite;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .btn-pill {
+            padding: 10px 14px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-lend-main {
+            background: linear-gradient(135deg, #22d3ee, #10b981);
+            color: #042f2e;
+            box-shadow: 0 4px 16px rgba(34, 211, 238, 0.28);
+        }
+
+        .btn-bank-main {
+            background: linear-gradient(135deg, #fbbf24, #f97316);
+            color: #1c1917;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
+        }
+
+        .btn-reset-main {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+        }
+
+        .btn-reset-main:hover {
+            background: #334155;
+        }
+
+        .btn-sound {
+            background: #1e293b;
+            color: var(--gold);
+            border: 1px solid #334155;
+            padding: 10px 12px;
+        }
+        .live-ticker {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: var(--radius-md);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .ticker-msg {
+            font-weight: 700;
+            color: #e0f2fe;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ticker-stats {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .game-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid var(--border-subtle);
+            padding: 6px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 560px) {
+            .game-tabs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .tab-btn {
+            padding: 12px 10px;
+            border-radius: var(--radius-md);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #0f172a;
+            box-shadow: 0 4px 14px rgba(251, 191, 36, 0.3);
+        }
+
+        .game-card {
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .game-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .game-title {
+            font-size: 20px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .game-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        .status-screen {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--gold);
+            margin-bottom: 18px;
+        }
+
+        .bet-bar {
+            background: rgba(9, 14, 26, 0.85);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .bet-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .bet-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip-btn {
+            padding: 7px 13px;
+            border-radius: var(--radius-sm);
+            background: #1e293b;
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .chip-btn:hover {
+            background: #334155;
+        }
+
+        .chip-btn.active {
+            background: var(--gold);
+            color: #0f172a;
+        }
+
+        .chip-btn.allin {
+            background: rgba(244, 63, 94, 0.2);
+            color: #fda4af;
+            border: 1px solid rgba(244, 63, 94, 0.45);
+        }
+
+        .chip-btn.allin:hover {
+            background: rgba(244, 63, 94, 0.32);
+        }
+
+        .action-big-btn {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: var(--radius-md);
+            font-size: 17px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #022c22;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+        }
+
+        .action-big-btn.amber {
+            background: linear-gradient(135deg, #fbbf24, #ea580c);
+            color: #1c1917;
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.3);
+        }
+
+        .action-big-btn.rose {
+            background: linear-gradient(135deg, #f43f5e, #ea580c);
+            color: #ffffff;
+            box-shadow: 0 8px 24px rgba(244, 63, 94, 0.3);
+        }
+
+        .slot-cabinet {
+            background: linear-gradient(180deg, #1e293b 0%, #0f172a 50%, #090e1a 100%);
+            border: 2px solid var(--border-glow);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: 0 0 24px rgba(251, 191, 36, 0.18), inset 0 0 18px rgba(251, 191, 36, 0.08);
+        }
+
+        .reels-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .reel-box {
+            height: 128px;
+            background: linear-gradient(180deg, #060911 0%, #1e293b 50%, #060911 100%);
+            border: 2px solid #334155;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.85), inset 0 -10px 18px rgba(0, 0, 0, 0.85);
+            user-select: none;
+        }
+
+        .reel-box::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            height: 2px;
+            background: rgba(251, 191, 36, 0.25);
+            pointer-events: none;
+        }
+
+        .reel-box.win-glow {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.55), inset 0 0 12px rgba(251, 191, 36, 0.3);
+        }
+
+        @keyframes reelSpinAnim {
+            0% { transform: translateY(-12px); filter: blur(2px); }
+            50% { transform: translateY(12px); filter: blur(3px); }
+            100% { transform: translateY(-12px); filter: blur(2px); }
+        }
+
+        .spinning-symbol {
+            display: inline-block;
+            animation: reelSpinAnim 0.1s infinite linear;
+        }
+
+        .paytable-panel {
+            background: var(--bg-input);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 16px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        @media (max-width: 540px) {
+            .paytable-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .pay-item {
+            background: #131c31;
+            padding: 7px 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .wheel-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        @media (max-width: 680px) {
+            .wheel-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .wheel-stage {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 0;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.85));
+        }
+
+        .wheel-ring {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            padding: 8px;
+            background: linear-gradient(135deg, #fbbf24, #a855f7, #10b981);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+            position: relative;
+        }
+
+        #wheelCanvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: block;
+            background: #090e1a;
+        }
+
+        .wheel-center-cap {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #0f172a;
+            border: 3px solid var(--gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        .wheel-sectors-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 14px;
+            font-size: 11px;
+            font-weight: 800;
+            text-align: center;
+        }
+
+        .sector-tag {
+            padding: 6px 4px;
+            border-radius: 6px;
+            background: #1e293b;
+        }
+
+        .race-stadium {
+            background: var(--bg-input);
+            border: 2px solid #1e293b;
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-bottom: 16px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .finish-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 46px;
+            width: 4px;
+            background: repeating-linear-gradient(
+                180deg,
+                #fbbf24 0px,
+                #fbbf24 8px,
+                #ffffff 8px,
+                #ffffff 16px
+            );
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .lane-row {
+            background: #11192e;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .lane-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .lane-track {
+            height: 28px;
+            background: #070b14;
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            padding: 0 6px;
+        }
+
+        .lane-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            opacity: 0.25;
+            transition: width 0.06s linear;
+        }
+
+        .horse-icon {
+            position: relative;
+            z-index: 2;
+            font-size: 22px;
+            transition: transform 0.06s linear;
+            user-select: none;
+        }
+
+        .horse-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .horse-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .horse-card {
+            background: var(--bg-input);
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: left;
+            color: var(--text-primary);
+        }
+
+        .horse-card.selected {
+            background: rgba(251, 191, 36, 0.14);
+            border-color: var(--gold);
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.2);
+        }
+
+        .plinko-layout {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 18px;
+            align-items: center;
+        }
+
+        @media (max-width: 720px) {
+            .plinko-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .plinko-board-wrap {
+            background: var(--bg-input);
+            border: 2px solid rgba(34, 211, 238, 0.35);
+            border-radius: var(--radius-md);
+            padding: 8px;
+            display: flex;
+            justify-content: center;
+        }
+
+        #plinkoCanvas {
+            width: 100%;
+            max-width: 420px;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+        }
+
+        .sidebar-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .side-card {
+            background: rgba(15, 23, 42, 0.94);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .side-card.cyan-border {
+            border-color: rgba(34, 211, 238, 0.35);
+        }
+
+        .side-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .side-title {
+            font-size: 14px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-mini-cyan {
+            background: rgba(34, 211, 238, 0.16);
+            color: var(--cyan);
+            border: 1px solid rgba(34, 211, 238, 0.4);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .lend-list-scroll {
+            max-height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-scroll {
+            max-height: 360px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .contract-item {
+            background: var(--bg-input);
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 12px;
+        }
+
+        .contract-item.ready {
+            background: rgba(16, 185, 129, 0.14);
+            border-color: rgba(16, 185, 129, 0.55);
+        }
+
+        .contract-item.overdue {
+            background: rgba(244, 63, 94, 0.14);
+            border-color: rgba(244, 63, 94, 0.55);
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #22d3ee, #10b981);
+            transition: width 0.25s linear;
+        }
+
+        .history-item {
+            background: var(--bg-input);
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 9px 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(2, 6, 23, 0.84);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: var(--radius-lg);
+            max-width: 520px;
+            width: 100%;
+            padding: 22px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .modal-close {
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 24px;
+            line-height: 1;
+            padding: 2px 6px;
+        }
+
+        .modal-close:hover {
+            color: #ffffff;
+        }
+
+        .borrower-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        @media (max-width: 480px) {
+            .borrower-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .borrower-card {
+            background: var(--bg-input);
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: left;
+            color: var(--text-primary);
+        }
+
+        .borrower-card.active {
+            background: rgba(34, 211, 238, 0.14);
+            border-color: var(--cyan);
+        }
+
+        .lend-input-row {
+            display: flex;
+            gap: 8px;
+            margin: 10px 0;
+        }
+
+        .lend-number-input {
+            flex: 1;
+            background: #070b14;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            outline: none;
+        }
+
+        .lend-number-input:focus {
+            border-color: var(--cyan);
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .preview-cell {
+            background: #070b14;
+            border: 1px solid #1e293b;
+            border-radius: 8px;
+            padding: 8px;
+        }
+
+        .bank-loan-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .loan-opt-btn {
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+            border-radius: 10px;
+            padding: 12px 8px;
+            font-weight: 900;
+            font-size: 14px;
+        }
+
+        .loan-opt-btn:hover {
+            background: rgba(251, 191, 36, 0.22);
+        }
+
+        @keyframes floatScore {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+            100% { opacity: 0; transform: translate(-50%, -60px) scale(1.15); }
+        }
+
+        .float-score {
+            position: fixed;
+            z-index: 200;
+            pointer-events: none;
+            font-size: 20px;
+            font-weight: 900;
+            color: #fde047;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+            animation: floatScore 1.2s ease-out forwards;
+        }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #070b14; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    </style>
+</head>
+<body>
+    <div class="disclaimer-banner">
+        <span class="pulse-dot"></span>
+        <span>纯虚拟积分娱乐模拟 · 所有筹码均为无任何现实价值的假钱 · 高爆率街机体验，请远离真实赌博</span>
+    </div>
+
+    <div class="container">
+        <header class="top-header">
+            <div class="brand-group">
+                <div class="brand-logo">🎰</div>
+                <div>
+                    <div class="brand-title-row">
+                        <h1 class="brand-title">霓虹虚拟娱乐城</h1>
+                        <span class="badge-high-win">零依赖高爆版</span>
+                    </div>
+                    <p class="brand-sub">初始 500 币 · 银行借贷 · +50%高息放贷 · 四大高爆街机</p>
+                </div>
+            </div>
+
+            <div class="finance-bar">
+                <div class="stat-box emerald">
+                    <div class="stat-label"><span>🪙 虚拟积分余额</span></div>
+                    <div id="balanceDisplay" class="stat-value val-emerald">500</div>
+                </div>
+
+                <div class="stat-box rose">
+                    <div class="stat-label">
+                        <span>💳 银行负债</span>
+                        <span id="interestTag" class="tag-mini tag-interest hidden">+10%息</span>
+                    </div>
+                    <div id="debtDisplay" class="stat-value val-rose">0</div>
+                </div>
+
+                <div class="stat-box cyan" id="headerLendCard" title="点击打开放贷收息中心">
+                    <div class="stat-label">
+                        <span>🤝 放贷待收</span>
+                        <span id="readyCollectTag" class="tag-mini tag-ready hidden">可收息!</span>
+                    </div>
+                    <div id="lentReceivableDisplay" class="stat-value val-cyan">0</div>
+                </div>
+
+                <div class="header-actions">
+                    <button id="openLendBtn" class="btn-pill btn-lend-main">
+                        <span>🤝 放贷赚50%息</span>
+                    </button>
+                    <button id="openLoanBtn" class="btn-pill btn-bank-main">
+                        <span>🏦 向银行贷款</span>
+                    </button>
+                    <button id="openResetBtn" class="btn-pill btn-reset-main">
+                        <span>🔄 重置初始化</span>
+                    </button>
+                    <button id="soundToggleBtn" class="btn-pill btn-sound" title="开关合成音效">
+                        <span id="soundIcon">🔊</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="live-ticker">
+            <div id="globalTickerMsg" class="ticker-msg">
+                <span>📢</span>
+                <span>欢迎来到霓虹虚拟娱乐城！初始 500 虚拟币已到账，请选择任意街机开始游玩！</span>
+            </div>
+            <div class="ticker-stats">
+                <span>总局数: <strong id="statSpins" style="color:#f8fafc;">0</strong></span>
+                <span>胜率: <strong id="statWinRate" style="color:#34d399;">0%</strong></span>
+                <span>净盈亏: <strong id="statNetProfit" style="color:#fbbf24;">0</strong></span>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div>
+                <nav class="game-tabs">
+                    <button class="tab-btn active" data-tab="slot">🎰 经典老虎机</button>
+                    <button class="tab-btn" data-tab="wheel">🎡 幸运大转盘</button>
+                    <button class="tab-btn" data-tab="horse">🐎 极速赛马</button>
+                    <button class="tab-btn" data-tab="plinko">🔮 幸运弹珠台</button>
+                </nav>
+
+                <section id="panel-slot" class="game-card">
+                    <div class="game-header">
+                        <div>
+                            <h2 class="game-title">🎰 皇家高爆老虎机 <span class="badge-high-win">综合中奖率 ~65%</span></h2>
+                            <p class="game-desc">三连最高 30 倍超级头奖（💎💎💎），任意两连即享 1.5x ~ 3x 高频返还！</p>
+                        </div>
+                        <button id="togglePaytableBtn" class="chip-btn" style="color:#fbbf24; border:1px solid rgba(251,191,36,0.35);">
+                            📜 赔率表
+                        </button>
+                    </div>
+
+                    <div id="paytableBox" class="paytable-panel hidden">
+                        <div class="pay-item"><span>💎 💎 💎 (777钻)</span><strong style="color:#fbbf24;">30x</strong></div>
+                        <div class="pay-item"><span>👑 👑 👑 (皇冠)</span><strong style="color:#fde047;">15x</strong></div>
+                        <div class="pay-item"><span>🔔 🔔 🔔 (金钟)</span><strong style="color:#fb923c;">10x</strong></div>
+                        <div class="pay-item"><span>🍇 🍇 🍇 (葡萄)</span><strong style="color:#c084fc;">8x</strong></div>
+                        <div class="pay-item"><span>🍒 / 🍋 三连</span><strong style="color:#34d399;">5x</strong></div>
+                        <div class="pay-item"><span>任意两连相同</span><strong style="color:#22d3ee;">1.5x~3x</strong></div>
+                    </div>
+
+                    <div class="slot-cabinet">
+                        <div id="slotStatusText" class="status-screen">
+                            高爆模式已就绪！选择下注额并拉动摇杆
+                        </div>
+
+                        <div class="reels-grid">
+                            <div id="reelBox1" class="reel-box"><span id="reel1">💎</span></div>
+                            <div id="reelBox2" class="reel-box"><span id="reel2">👑</span></div>
+                            <div id="reelBox3" class="reel-box"><span id="reel3">💎</span></div>
+                        </div>
+
+                        <div class="bet-bar">
+                            <span class="bet-label">单次下注积分：</span>
+                            <div class="bet-chips" id="slotBetGroup">
+                                <button class="chip-btn active" data-bet="10">10</button>
+                                <button class="chip-btn" data-bet="50">50</button>
+                                <button class="chip-btn" data-bet="100">100</button>
+                                <button class="chip-btn" data-bet="500">500</button>
+                                <button class="chip-btn allin" id="slotAllInBtn">🔥 梭哈</button>
+                            </div>
+                        </div>
+
+                        <button id="spinSlotBtn" class="action-big-btn">
+                            🕹️ 拉动摇杆 (投入 <span id="slotBetLabel">10</span> 币)
+                        </button>
+                    </div>
+                </section>
+
+                <section id="panel-wheel" class="game-card hidden">
+                    <div class="game-header">
+                        <div>
+                            <h2 class="game-title">🎡 超级幸运大转盘 <span class="badge-high-win">胜率 ~75% · 最高 15x</span></h2>
+                            <p class="game-desc">8 个彩色扇区中 7 个为盈利区，平滑物理减速旋转，指针精准派彩！</p>
+                        </div>
+                    </div>
+
+                    <div class="wheel-layout">
+                        <div class="wheel-stage">
+                            <div class="wheel-pointer">
+                                <svg width="34" height="40" viewBox="0 0 34 40" fill="none">
+                                    <path d="M17 40L2 10C2 4.477 6.477 0 12 0H22C27.523 0 32 4.477 32 10L17 40Z" fill="#FBBF24"/>
+                                    <circle cx="17" cy="12" r="5" fill="#0F172A"/>
+                                </svg>
+                            </div>
+                            <div class="wheel-ring">
+                                <canvas id="wheelCanvas" width="320" height="320"></canvas>
+                                <div class="wheel-center-cap">👑</div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div id="wheelStatusText" class="status-screen">
+                                7/8 高胜率扇区已就绪，点击旋转赢取暴击！
+                            </div>
+
+                            <div class="wheel-sectors-grid">
+                                <div class="sector-tag" style="color:#fda4af; border:1px solid rgba(244,63,94,0.4);">谢谢 0x</div>
+                                <div class="sector-tag" style="color:#6ee7b7;">1.5x</div>
+                                <div class="sector-tag" style="color:#7dd3fc;">2x</div>
+                                <div class="sector-tag" style="color:#7dd3fc;">2x</div>
+                                <div class="sector-tag" style="color:#d8b4fe;">3x</div>
+                                <div class="sector-tag" style="color:#fdba74;">5x</div>
+                                <div class="sector-tag" style="color:#f9a8d4;">8x</div>
+                                <div class="sector-tag" style="color:#fde047; border:1px solid rgba(251,191,36,0.5);">15x 大奖</div>
+                            </div>
+
+                            <div class="bet-bar">
+                                <span class="bet-label">下注：</span>
+                                <div class="bet-chips" id="wheelBetGroup">
+                                    <button class="chip-btn active" data-bet="10">10</button>
+                                    <button class="chip-btn" data-bet="50">50</button>
+                                    <button class="chip-btn" data-bet="100">100</button>
+                                    <button class="chip-btn" data-bet="500">500</button>
+                                    <button class="chip-btn allin" id="wheelAllInBtn">梭哈</button>
+                                </div>
+                            </div>
+
+                            <button id="spinWheelBtn" class="action-big-btn amber">
+                                🎯 转动轮盘 (投入 <span id="wheelBetLabel">10</span> 币)
+                            </button>
+                        </div>
+                    </div>
+                </section>
+                <section id="panel-horse" class="game-card hidden">
+                    <div class="game-header">
+                        <div>
+                            <h2 class="game-title">🐎 霓虹极速赛马场 <span class="badge-high-win">最高 8.0x 爆冷赔率</span></h2>
+                            <p class="game-desc">点击选择看好的冠军赛马，赛道全程自带随机「🔥氮气冲刺」与反超悬念！</p>
+                        </div>
+                    </div>
+
+                    <div id="horseStatusText" class="status-screen">
+                        请先点击下方赛马卡片选择押注马匹，再点击开始比赛！
+                    </div>
+
+                    <div class="race-stadium" id="horseTracksContainer">
+                        <div class="finish-line"></div>
+                    </div>
+
+                    <div class="horse-cards" id="horseSelectGrid"></div>
+
+                    <div class="bet-bar">
+                        <span class="bet-label">单场押注：</span>
+                        <div class="bet-chips" id="horseBetGroup">
+                            <button class="chip-btn active" data-bet="10">10</button>
+                            <button class="chip-btn" data-bet="50">50</button>
+                            <button class="chip-btn" data-bet="100">100</button>
+                            <button class="chip-btn" data-bet="500">500</button>
+                            <button class="chip-btn allin" id="horseAllInBtn">🔥 梭哈</button>
+                        </div>
+                    </div>
+
+                    <button id="startHorseBtn" class="action-big-btn rose">
+                        🔫 开始比赛！押注 <span id="selectedHorseLabel">1号烈焰赤兔</span> (<span id="horseBetLabel">10</span> 币)
+                    </button>
+                </section>
+
+                <section id="panel-plinko" class="game-card hidden">
+                    <div class="game-header">
+                        <div>
+                            <h2 class="game-title">🔮 幸运弹珠台 (Plinko) <span class="badge-high-win">100% 保底盈利 1.2x</span></h2>
+                            <p class="game-desc">底部 9 个槽位全员盈利（中间 1.2x 保底，两侧直冲 10x 头奖），支持多球同屏狂热连发！</p>
+                        </div>
+                        <span style="font-size:12px; color:#94a3b8;">场上弹珠: <strong id="activeBallsCount" style="color:#22d3ee;">0</strong></span>
+                    </div>
+
+                    <div class="plinko-layout">
+                        <div class="plinko-board-wrap">
+                            <canvas id="plinkoCanvas" width="420" height="390"></canvas>
+                        </div>
+
+                        <div>
+                            <div id="plinkoStatusText" class="status-screen" style="color:#22d3ee;">
+                                底部槽位 [10x - 5x - 2.5x - 1.5x - 1.2x] 稳赚不赔！
+                            </div>
+
+                            <div class="bet-bar">
+                                <span class="bet-label">单球面值：</span>
+                                <div class="bet-chips" id="plinkoBetGroup">
+                                    <button class="chip-btn active" data-bet="10">10</button>
+                                    <button class="chip-btn" data-bet="50">50</button>
+                                    <button class="chip-btn" data-bet="100">100</button>
+                                    <button class="chip-btn" data-bet="500">500</button>
+                                </div>
+                            </div>
+
+                            <div style="display:flex; flex-direction:column; gap:10px;">
+                                <button id="drop1BallBtn" class="action-big-btn" style="background:linear-gradient(135deg, #22d3ee, #2563eb); color:#042f2e;">
+                                    🔮 发射 1 颗弹珠 (<span id="plinko1xLabel">10</span> 币)
+                                </button>
+                                <button id="drop5BallsBtn" class="action-big-btn" style="background:linear-gradient(135deg, #a855f7, #ec4899); color:#ffffff;">
+                                    ⚡ 狂热 5 连发 (<span id="plinko5xLabel">50</span> 币)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="sidebar-col">
+                <div class="side-card cyan-border">
+                    <div class="side-header">
+                        <h3 class="side-title" style="color:#22d3ee;">🤝 放贷收息追踪 (+50% 利息)</h3>
+                        <button id="sideNewLendBtn" class="btn-mini-cyan">+ 放款赚息</button>
+                    </div>
+                    <div id="sidebarLendList" class="lend-list-scroll">
+                        <div style="text-align:center; color:#64748b; font-size:12px; padding:16px 8px;">
+                            暂无对外放贷合同，点击「放贷赚50%息」借出闲钱可赚 1.5 倍本息！
+                        </div>
+                    </div>
+                </div>
+
+                <div class="side-card">
+                    <div class="side-header">
+                        <h3 class="side-title">📊 实时资金流水</h3>
+                        <span id="historyCountBadge" style="font-size:11px; color:#94a3b8; background:#1e293b; padding:2px 8px; border-radius:999px;">0 条</span>
+                    </div>
+                    <div id="historyList" class="history-scroll">
+                        <div style="text-align:center; color:#64748b; font-size:12px; padding:32px 8px;">
+                            暂无账单记录，快去四大街机体验高爆快感吧！
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+    <div id="loanModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 style="font-size:18px; font-weight:900; color:#fbbf24;">🏦 虚拟银行信贷中心</h3>
+                <button class="modal-close" data-close="loanModal">&times;</button>
+            </div>
+
+            <div style="background:#070b14; border:1px solid #1e293b; border-radius:12px; padding:14px; font-size:13px; display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:#94a3b8;">当前可用虚拟余额：</span>
+                    <strong id="modalBalanceText" style="color:#34d399; font-size:16px;">500</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="color:#94a3b8;">当前累计银行负债：</span>
+                    <strong id="modalDebtText" style="color:#fb7185; font-size:16px;">0</strong>
+                </div>
+                <p style="font-size:12px; color:#fcd34d; border-top:1px solid #1e293b; padding-top:8px;">
+                    ⚠️ 借贷规则：借入资金立即到账，并按 <strong>10% 计息</strong>累加至银行负债（如借 500 币，负债增加 550 币）。
+                </p>
+            </div>
+
+            <div style="margin-top:14px;">
+                <div style="font-size:12px; color:#94a3b8; font-weight:700;">一键申请虚拟贷款：</div>
+                <div class="bank-loan-grid">
+                    <button class="loan-opt-btn" data-loan="500">+500 币<br><span style="font-size:11px; font-weight:400; color:#94a3b8;">负债 +550</span></button>
+                    <button class="loan-opt-btn" data-loan="2000">+2,000 币<br><span style="font-size:11px; font-weight:400; color:#94a3b8;">负债 +2,200</span></button>
+                    <button class="loan-opt-btn" data-loan="10000">+10,000 币<br><span style="font-size:11px; font-weight:400; color:#94a3b8;">负债 +11,000</span></button>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:8px; margin-top:14px; border-top:1px solid #1e293b; padding-top:14px;">
+                <button id="repayPartialBtn" class="btn-pill" style="flex:1; background:#0284c7; color:#ffffff;">
+                    💸 部分还款 (还一半/可用)
+                </button>
+                <button id="repayAllBtn" class="btn-pill" style="flex:1; background:#10b981; color:#022c22;">
+                    ✅ 一键全额还清
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="lendModal" class="modal-backdrop hidden">
+        <div class="modal-box" style="border-color:rgba(34,211,238,0.45);">
+            <div class="modal-head">
+                <div>
+                    <h3 style="font-size:18px; font-weight:900; color:#22d3ee;">🤝 放贷收息中心 · 固定 +50% 利息</h3>
+                    <p style="font-size:11px; color:#94a3b8; margin-top:2px;">把闲钱借给虚拟赌客，到期收回 <strong style="color:#34d399;">1.5 倍本息</strong>（每玩 1 局游戏自动加速 5 秒！）</p>
+                </div>
+                <button class="modal-close" data-close="lendModal">&times;</button>
+            </div>
+
+            <div style="font-size:12px; font-weight:700; color:#cbd5e1; margin-bottom:8px;">第一步：选择借款对象</div>
+            <div id="borrowerCardsGrid" class="borrower-grid"></div>
+
+            <div style="background:#0f172a; border:1px solid #1e293b; border-radius:12px; padding:12px;">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; font-size:12px;">
+                    <span style="color:#94a3b8;">可出借余额：<strong id="lendModalBalance" style="color:#34d399; font-size:14px;">500</strong> 币</span>
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                        <button class="chip-btn lend-quick-btn" data-val="100" style="padding:4px 8px; font-size:11px;">100</button>
+                        <button class="chip-btn lend-quick-btn" data-val="500" style="padding:4px 8px; font-size:11px;">500</button>
+                        <button class="chip-btn lend-quick-btn" data-val="1000" style="padding:4px 8px; font-size:11px;">1000</button>
+                        <button class="chip-btn" id="lendHalfBtn" style="padding:4px 8px; font-size:11px; color:#7dd3fc;">50%余额</button>
+                        <button class="chip-btn" id="lendAllBtn" style="padding:4px 8px; font-size:11px; color:#22d3ee; border:1px solid rgba(34,211,238,0.4);">全部借出</button>
+                    </div>
+                </div>
+
+                <div class="lend-input-row">
+                    <input type="number" id="lendAmountInput" class="lend-number-input" min="10" step="10" value="100" placeholder="输入出借金额">
+                    <button id="confirmLendBtn" class="btn-pill btn-lend-main" style="padding:10px 18px; font-size:14px;">
+                        ✍️ 签字放款
+                    </button>
+                </div>
+
+                <div class="preview-grid">
+                    <div class="preview-cell">
+                        <div style="font-size:11px; color:#94a3b8;">出借本金</div>
+                        <div id="previewPrincipal" style="font-weight:800; color:#f8fafc; margin-top:2px;">100</div>
+                    </div>
+                    <div class="preview-cell" style="border-color:rgba(16,185,129,0.4);">
+                        <div style="font-size:11px; color:#94a3b8;">+50% 纯利息</div>
+                        <div id="previewInterest" style="font-weight:900; color:#34d399; margin-top:2px;">+50</div>
+                    </div>
+                    <div class="preview-cell" style="border-color:rgba(34,211,238,0.4);">
+                        <div style="font-size:11px; color:#94a3b8;">到期收回总额</div>
+                        <div id="previewTotal" style="font-weight:900; color:#22d3ee; margin-top:2px;">150</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top:14px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; margin-bottom:8px;">
+                    <strong style="color:#cbd5e1;">进行中的放贷合同</strong>
+                    <button id="collectAllReadyBtn" style="background:transparent; color:#34d399; font-weight:800; text-decoration:underline; font-size:12px;">
+                        一键全收已到期
+                    </button>
+                </div>
+                <div id="modalLendContractsList" class="lend-list-scroll"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="resetModal" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width:400px; text-align:center;">
+            <div style="font-size:40px; margin-bottom:8px;">🔄</div>
+            <h3 style="font-size:18px; font-weight:900; margin-bottom:8px;">确认重置初始化？</h3>
+            <p style="font-size:13px; color:#94a3b8; margin-bottom:18px;">
+                确定后将把您的<strong>虚拟余额恢复为 500 币</strong>，清空所有<strong>银行负债、放贷合同与历史资金流水</strong>。
+            </p>
+            <div style="display:flex; gap:10px;">
+                <button class="btn-pill btn-reset-main" data-close="resetModal" style="flex:1;">取消</button>
+                <button id="confirmResetBtn" class="btn-pill" style="flex:1; background:#e11d48; color:#ffffff;">立即重置</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+            let soundOn = true;
+            let audioCtx = null;
+
+            function playTone(freq, type, duration, vol) {
+                if (!soundOn) return;
+                try {
+                    if (!audioCtx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (AC) audioCtx = new AC();
+                    }
+                    if (!audioCtx) return;
+                    if (audioCtx.state === "suspended") audioCtx.resume();
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type || "sine";
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(vol || 0.06, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.08));
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + (duration || 0.08));
+                } catch (e) {}
+            }
+
+            function playWinSound(big) {
+                const notes = big ? [523, 659, 784, 1046] : [523, 659, 784];
+                notes.forEach((f, idx) => {
+                    setTimeout(() => playTone(f, "sine", 0.14, 0.07), idx * 70);
+                });
+            }
+
+            const STORAGE_KEY = "neon_casino_zero_dep_v3";
+            const INITIAL_BALANCE = 500;
+
+            let state = {
+                balance: INITIAL_BALANCE,
+                debt: 0,
+                totalSpins: 0,
+                totalWins: 0,
+                netProfit: 0,
+                lentContracts: [],
+                history: []
+            };
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {}
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed.balance === "number") {
+                            state = Object.assign({}, state, parsed);
+                            if (!Array.isArray(state.lentContracts)) state.lentContracts = [];
+                            if (!Array.isArray(state.history)) state.history = [];
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            function setTicker(text, color) {
+                const el = document.getElementById("globalTickerMsg");
+                if (!el) return;
+                el.innerHTML = `<span>📢</span><span style="color:${color || "#e0f2fe"};">${text}</span>`;
+            }
+
+            function spawnFloatScore(text, anchorEl) {
+                const div = document.createElement("div");
+                div.className = "float-score";
+                div.textContent = text;
+                let left = window.innerWidth / 2;
+                let top = window.innerHeight * 0.35;
+                if (anchorEl && anchorEl.getBoundingClientRect) {
+                    const rect = anchorEl.getBoundingClientRect();
+                    left = rect.left + rect.width / 2;
+                    top = rect.top + rect.height / 3;
+                }
+                div.style.left = left + "px";
+                div.style.top = top + "px";
+                document.body.appendChild(div);
+                setTimeout(() => div.remove(), 1250);
+            }
+
+            function addHistory(type, title, delta, detail) {
+                const now = new Date();
+                const timeStr = [now.getHours(), now.getMinutes(), now.getSeconds()]
+                    .map(n => String(n).padStart(2, "0"))
+                    .join(":");
+                state.history.unshift({
+                    id: Date.now() + Math.random(),
+                    type: type,
+                    title: title,
+                    delta: delta,
+                    detail: detail,
+                    time: timeStr
+                });
+                if (state.history.length > 60) state.history.length = 60;
+            }
+
+            function updateAllUI() {
+                document.getElementById("balanceDisplay").textContent = Math.floor(state.balance).toLocaleString();
+                document.getElementById("debtDisplay").textContent = Math.floor(state.debt).toLocaleString();
+
+                const interestTag = document.getElementById("interestTag");
+                if (state.debt > 0) interestTag.classList.remove("hidden");
+                else interestTag.classList.add("hidden");
+
+                const receivable = state.lentContracts.reduce((sum, c) => sum + c.totalReturn, 0);
+                const readyCount = state.lentContracts.filter(c => c.status === "ready" || c.status === "overdue").length;
+                document.getElementById("lentReceivableDisplay").textContent = receivable.toLocaleString();
+
+                const readyTag = document.getElementById("readyCollectTag");
+                if (readyCount > 0) readyTag.classList.remove("hidden");
+                else readyTag.classList.add("hidden");
+
+                document.getElementById("statSpins").textContent = state.totalSpins;
+                const rate = state.totalSpins > 0 ? Math.round((state.totalWins / state.totalSpins) * 100) + "%" : "0%";
+                document.getElementById("statWinRate").textContent = rate;
+
+                const netEl = document.getElementById("statNetProfit");
+                const prefix = state.netProfit > 0 ? "+" : "";
+                netEl.textContent = prefix + Math.floor(state.netProfit).toLocaleString();
+                netEl.style.color = state.netProfit >= 0 ? "#34d399" : "#fb7185";
+
+                renderLendContracts();
+                renderHistory();
+            }
+
+            function renderHistory() {
+                const listEl = document.getElementById("historyList");
+                const badgeEl = document.getElementById("historyCountBadge");
+                badgeEl.textContent = state.history.length + " 条";
+
+                if (state.history.length === 0) {
+                    listEl.innerHTML = `<div style="text-align:center; color:#64748b; font-size:12px; padding:32px 8px;">暂无账单记录，快去四大街机体验高爆快感吧！</div>`;
+                    return;
+                }
+
+                listEl.innerHTML = state.history.map(item => {
+                    const isPos = item.delta > 0;
+                    const isNeg = item.delta < 0;
+                    const deltaColor = isPos ? "#34d399" : (isNeg ? "#fb7185" : "#fbbf24");
+                    const deltaText = isPos ? `+${item.delta.toLocaleString()}` : (isNeg ? item.delta.toLocaleString() : "0");
+                    return `
+                        <div class="history-item">
+                            <div style="min-width:0;">
+                                <div style="font-weight:800; color:#f1f5f9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.title}</div>
+                                <div style="font-size:11px; color:#64748b; margin-top:2px;">${item.time} · ${item.detail}</div>
+                            </div>
+                            <div style="font-weight:900; color:${deltaColor}; flex-shrink:0; font-variant-numeric:tabular-nums;">
+                                ${deltaText}
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove("hidden");
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add("hidden");
+            }
+
+            function openLoanModal() {
+                document.getElementById("modalBalanceText").textContent = Math.floor(state.balance).toLocaleString() + " 币";
+                document.getElementById("modalDebtText").textContent = Math.floor(state.debt).toLocaleString() + " 币";
+                openModal("loanModal");
+            }
+
+            function takeBankLoan(amount) {
+                const interest = Math.round(amount * 0.1);
+                const totalAddDebt = amount + interest;
+                state.balance += amount;
+                state.debt += totalAddDebt;
+
+                playTone(580, "sine", 0.12, 0.07);
+                addHistory("loan", `🏦 银行借款 +${amount}`, amount, `计10%利息，总负债增加 ${totalAddDebt}`);
+                setTicker(`已从银行借入 ${amount.toLocaleString()} 虚拟币（含10%利息，负债 +${totalAddDebt.toLocaleString()}）`, "#fbbf24");
+                document.getElementById("modalBalanceText").textContent = Math.floor(state.balance).toLocaleString() + " 币";
+                document.getElementById("modalDebtText").textContent = Math.floor(state.debt).toLocaleString() + " 币";
+                saveState();
+                updateAllUI();
+            }
+
+            function repayBankDebt(full) {
+                if (state.debt <= 0) {
+                    setTicker("当前没有任何银行负债，无需还款！", "#34d399");
+                    return;
+                }
+                if (state.balance <= 0) {
+                    setTicker("当前余额为 0，无法还款！可先去放贷收息或街机赢币。", "#fb7185");
+                    return;
+                }
+                const targetPay = full ? state.debt : Math.max(1, Math.ceil(state.debt / 2));
+                const actualPay = Math.min(state.balance, targetPay);
+                state.balance -= actualPay;
+                state.debt -= actualPay;
+
+                playWinSound(false);
+                addHistory("repay", `💸 偿还银行贷款`, -actualPay, `剩余负债 ${state.debt.toLocaleString()} 币`);
+                setTicker(`成功偿还银行负债 ${actualPay.toLocaleString()} 虚拟币！剩余负债：${state.debt.toLocaleString()}`, "#34d399");
+                document.getElementById("modalBalanceText").textContent = Math.floor(state.balance).toLocaleString() + " 币";
+                document.getElementById("modalDebtText").textContent = Math.floor(state.debt).toLocaleString() + " 币";
+                saveState();
+                updateAllUI();
+            }
+
+            function executeResetAll() {
+                state = {
+                    balance: INITIAL_BALANCE,
+                    debt: 0,
+                    totalSpins: 0,
+                    totalWins: 0,
+                    netProfit: 0,
+                    lentContracts: [],
+                    history: []
+                };
+                setSlotBet(10);
+                setWheelBet(10);
+                setHorseBet(10);
+                setPlinkoBet(10);
+
+                document.getElementById("reel1").textContent = "💎";
+                document.getElementById("reel2").textContent = "👑";
+                document.getElementById("reel3").textContent = "💎";
+                document.getElementById("slotStatusText").textContent = "已重置初始化！初始 500 虚拟币已到账";
+                document.getElementById("wheelStatusText").textContent = "已重置初始化！7/8 高胜率扇区已就绪";
+                document.getElementById("horseStatusText").textContent = "已重置初始化！请选择冠军赛马";
+
+                addHistory("reset", "🔄 系统重置初始化", 0, "余额恢复 500 币，负债与合同已清零");
+                closeModal("resetModal");
+                setTicker("系统已重置初始化！余额恢复 500 虚拟币，所有负债与合同已清零。", "#34d399");
+                saveState();
+                updateAllUI();
+            }
+            const BORROWERS = [
+                { id: "b1", name: "隔壁包厢王老板", avatar: "👔", tag: "稳健短贷", sec: 10, rate: 0.95, desc: "10秒超快回款 · 95%准时付1.5倍" },
+                { id: "b2", name: "急需翻本富二代", avatar: "🕶️", tag: "急速周转", sec: 15, rate: 0.88, desc: "15秒周转 · 88%准时连本带息奉上" },
+                { id: "b3", name: "红眼赌客阿强",   avatar: "😤", tag: "常见赌客", sec: 20, rate: 0.80, desc: "20秒周期 · 若逾期可强力催收追回" },
+                { id: "b4", name: "神秘梭哈狂人",   avatar: "🎭", tag: "刺激大额", sec: 25, rate: 0.75, desc: "25秒大额贷 · +50%暴利利息" }
+            ];
+            let selectedBorrowerId = "b1";
+
+            function openLendModal() {
+                document.getElementById("lendModalBalance").textContent = Math.floor(state.balance).toLocaleString();
+                renderBorrowerCards();
+                updateLendPreview();
+                renderLendContracts();
+                openModal("lendModal");
+            }
+
+            function renderBorrowerCards() {
+                const grid = document.getElementById("borrowerCardsGrid");
+                grid.innerHTML = BORROWERS.map(b => {
+                    const active = b.id === selectedBorrowerId;
+                    return `
+                        <button type="button" class="borrower-card ${active ? "active" : ""}" data-bid="${b.id}">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                                <strong style="font-size:13px;">${b.avatar} ${b.name}</strong>
+                                <span style="font-size:10px; color:#22d3ee; background:rgba(34,211,238,0.16); padding:1px 6px; border-radius:4px;">${b.tag}</span>
+                            </div>
+                            <div style="font-size:11px; color:#94a3b8; display:flex; justify-content:space-between;">
+                                <span>周期: <strong style="color:#f8fafc;">${b.sec}秒</strong></span>
+                                <span>守约: <strong style="color:#34d399;">${Math.round(b.rate * 100)}%</strong></span>
+                                <span style="color:#fbbf24; font-weight:800;">+50%息</span>
+                            </div>
+                        </button>
+                    `;
+                }).join("");
+
+                grid.querySelectorAll(".borrower-card").forEach(btn => {
+                    btn.onclick = () => {
+                        selectedBorrowerId = btn.dataset.bid;
+                        playTone(520, "sine", 0.05, 0.05);
+                        renderBorrowerCards();
+                    };
+                });
+            }
+
+            function updateLendPreview() {
+                const input = document.getElementById("lendAmountInput");
+                const principal = Math.max(0, Math.floor(Number(input.value) || 0));
+                const interest = Math.round(principal * 0.5);
+                const total = principal + interest;
+                document.getElementById("previewPrincipal").textContent = principal.toLocaleString();
+                document.getElementById("previewInterest").textContent = "+" + interest.toLocaleString();
+                document.getElementById("previewTotal").textContent = total.toLocaleString();
+            }
+
+            function createLendContract() {
+                const input = document.getElementById("lendAmountInput");
+                const principal = Math.floor(Number(input.value) || 0);
+                if (principal < 10) {
+                    setTicker("单笔放贷最低 10 虚拟币！", "#fbbf24");
+                    return;
+                }
+                if (state.balance < principal) {
+                    setTicker("可用虚拟余额不足，请调低出借金额或先向银行贷款！", "#fb7185");
+                    return;
+                }
+
+                const borrower = BORROWERS.find(b => b.id === selectedBorrowerId) || BORROWERS[0];
+                const interest = Math.round(principal * 0.5);
+                const totalReturn = principal + interest;
+
+                state.balance -= principal;
+                state.lentContracts.unshift({
+                    id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                    borrowerName: borrower.name,
+                    borrowerAvatar: borrower.avatar,
+                    repayRate: borrower.rate,
+                    principal: principal,
+                    interest: interest,
+                    totalReturn: totalReturn,
+                    remainingSec: borrower.sec,
+                    totalSec: borrower.sec,
+                    status: "active"
+                });
+
+                playTone(640, "sine", 0.12, 0.07);
+                addHistory("lend", `🤝 放贷给 ${borrower.name}`, -principal, `出借 ${principal}，到期应收 ${totalReturn} (+50%息)`);
+                setTicker(`已借出 ${principal.toLocaleString()} 币给【${borrower.name}】，到期收回 ${totalReturn.toLocaleString()} 币（+50%息）！`, "#22d3ee");
+                document.getElementById("lendModalBalance").textContent = Math.floor(state.balance).toLocaleString();
+                saveState();
+                updateAllUI();
+            }
+
+            function accelerateContracts(sec) {
+                if (!state.lentContracts.length) return;
+                let changed = false;
+                state.lentContracts.forEach(c => {
+                    if (c.status === "active") {
+                        c.remainingSec = Math.max(0, c.remainingSec - sec);
+                        if (c.remainingSec === 0) {
+                            finishContractTimer(c);
+                        }
+                        changed = true;
+                    }
+                });
+                if (changed) {
+                    saveState();
+                    updateAllUI();
+                }
+            }
+
+            function finishContractTimer(c) {
+                if (Math.random() <= c.repayRate) {
+                    c.status = "ready";
+                    setTicker(`💰 【${c.borrowerName}】已备好本息 ${c.totalReturn.toLocaleString()} 币，快点击「收取本息」！`, "#34d399");
+                } else {
+                    c.status = "overdue";
+                    setTicker(`⚠️ 【${c.borrowerName}】手气背想逾期赖账！快点击「📢 强力催收」追回本息！`, "#fb7185");
+                }
+            }
+
+            function collectContract(id) {
+                const idx = state.lentContracts.findIndex(c => c.id === id);
+                if (idx === -1) return;
+                const c = state.lentContracts[idx];
+                if (c.status !== "ready") return;
+
+                state.balance += c.totalReturn;
+                state.netProfit += c.interest;
+                state.lentContracts.splice(idx, 1);
+
+                playWinSound(true);
+                spawnFloatScore(`+${c.totalReturn.toLocaleString()} 🪙 (+50%息)`);
+                addHistory("collect", `💰 收回放贷本息`, c.totalReturn, `${c.borrowerName} 归还本金 ${c.principal} + 利息 ${c.interest}`);
+                setTicker(`成功收回 ${c.totalReturn.toLocaleString()} 虚拟币（净赚 +${c.interest.toLocaleString()} 利息）！`, "#34d399");
+                if (document.getElementById("lendModalBalance")) {
+                    document.getElementById("lendModalBalance").textContent = Math.floor(state.balance).toLocaleString();
+                }
+                saveState();
+                updateAllUI();
+            }
+
+            function forceCollectOverdue(id) {
+                const idx = state.lentContracts.findIndex(c => c.id === id);
+                if (idx === -1) return;
+                const c = state.lentContracts[idx];
+                if (c.status !== "overdue") return;
+
+                const fullRecover = Math.random() < 0.78;
+                const recovered = fullRecover ? c.totalReturn : Math.round(c.principal * 1.25);
+                const profit = recovered - c.principal;
+
+                state.balance += recovered;
+                state.netProfit += profit;
+                state.lentContracts.splice(idx, 1);
+
+                playWinSound(false);
+                spawnFloatScore(`+${recovered.toLocaleString()} 🪙 催收成功`);
+                addHistory("collect", `📢 强力催收成功`, recovered, `${c.borrowerName} · 追回 ${recovered} 币`);
+                setTicker(`📢 催收大捷！从【${c.borrowerName}】追回 ${recovered.toLocaleString()} 虚拟币！`, "#fbbf24");
+                if (document.getElementById("lendModalBalance")) {
+                    document.getElementById("lendModalBalance").textContent = Math.floor(state.balance).toLocaleString();
+                }
+                saveState();
+                updateAllUI();
+            }
+
+            function renderLendContracts() {
+                const sideEl = document.getElementById("sidebarLendList");
+                const modalEl = document.getElementById("modalLendContractsList");
+
+                if (state.lentContracts.length === 0) {
+                    const empty = `<div style="text-align:center; color:#64748b; font-size:12px; padding:14px 8px;">暂无对外放贷合同，借出闲钱可享 +50% 利息！</div>`;
+                    if (sideEl) sideEl.innerHTML = empty;
+                    if (modalEl) modalEl.innerHTML = empty;
+                    return;
+                }
+
+                const html = state.lentContracts.map(c => {
+                    if (c.status === "ready") {
+                        return `
+                            <div class="contract-item ready">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                    <div>
+                                        <div style="font-weight:800; color:#6ee7b7;">${c.borrowerAvatar} ${c.borrowerName} · 已到期</div>
+                                        <div style="font-size:11px; color:#cbd5e1;">借出 ${c.principal} → 可收 <strong style="color:#34d399;">${c.totalReturn}</strong> (+50%息)</div>
+                                    </div>
+                                    <button type="button" class="btn-pill" data-collect="${c.id}" style="background:#10b981; color:#022c22; padding:6px 10px; font-size:11px;">
+                                        💰 收取 ${c.totalReturn}
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    } else if (c.status === "overdue") {
+                        return `
+                            <div class="contract-item overdue">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                    <div>
+                                        <div style="font-weight:800; color:#fda4af;">${c.borrowerAvatar} ${c.borrowerName} · 逾期赖账</div>
+                                        <div style="font-size:11px; color:#cbd5e1;">应收本息 <strong style="color:#fbbf24;">${c.totalReturn}</strong> 币</div>
+                                    </div>
+                                    <button type="button" class="btn-pill" data-overdue="${c.id}" style="background:#fbbf24; color:#1c1917; padding:6px 10px; font-size:11px;">
+                                        📢 强力催收
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const pct = Math.min(100, Math.round(((c.totalSec - c.remainingSec) / c.totalSec) * 100));
+                        return `
+                            <div class="contract-item">
+                                <div style="display:flex; justify-content:space-between; align-items:center;">
+                                    <strong style="color:#f1f5f9;">${c.borrowerAvatar} ${c.borrowerName}</strong>
+                                    <span style="color:#22d3ee; font-weight:800;">剩余 ${c.remainingSec}s</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; font-size:11px; color:#94a3b8; margin-top:3px;">
+                                    <span>本金 ${c.principal} 币</span>
+                                    <span>到期收回 <strong style="color:#34d399;">${c.totalReturn}</strong> (+50%)</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" style="width:${pct}%;"></div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join("");
+
+                [sideEl, modalEl].forEach(container => {
+                    if (!container) return;
+                    container.innerHTML = html;
+                    container.querySelectorAll("[data-collect]").forEach(btn => {
+                        btn.onclick = () => collectContract(btn.dataset.collect);
+                    });
+                    container.querySelectorAll("[data-overdue]").forEach(btn => {
+                        btn.onclick = () => forceCollectOverdue(btn.dataset.overdue);
+                    });
+                });
+            }
+
+            setInterval(() => {
+                if (!state.lentContracts.length) return;
+                let updated = false;
+                state.lentContracts.forEach(c => {
+                    if (c.status === "active" && c.remainingSec > 0) {
+                        c.remainingSec -= 1;
+                        if (c.remainingSec <= 0) {
+                            c.remainingSec = 0;
+                            finishContractTimer(c);
+                        }
+                        updated = true;
+                    }
+                });
+                if (updated) {
+                    saveState();
+                    updateAllUI();
+                }
+            }, 1000);
+            const SLOT_SYMBOLS = [
+                { icon: "💎", mult3: 30, mult2: 3.0, name: "777钻石" },
+                { icon: "👑", mult3: 15, mult2: 2.5, name: "皇家皇冠" },
+                { icon: "🔔", mult3: 10, mult2: 2.0, name: "黄金钟" },
+                { icon: "🍇", mult3: 8,  mult2: 1.8, name: "紫晶葡萄" },
+                { icon: "🍒", mult3: 5,  mult2: 1.5, name: "幸运樱桃" },
+                { icon: "🍋", mult3: 5,  mult2: 1.5, name: "活力柠檬" }
+            ];
+
+            let slotBet = 10;
+            let isSlotSpinning = false;
+
+            function setSlotBet(val) {
+                if (isSlotSpinning) return;
+                slotBet = val;
+                document.getElementById("slotBetLabel").textContent = val.toLocaleString();
+                document.querySelectorAll("#slotBetGroup .chip-btn[data-bet]").forEach(b => {
+                    b.classList.toggle("active", Number(b.dataset.bet) === val);
+                });
+            }
+
+            function spinSlot() {
+                if (isSlotSpinning) return;
+                if (slotBet <= 0 || state.balance < slotBet) {
+                    setTicker("虚拟积分不足！可点击「向银行贷款」或「重置初始化」。", "#fb7185");
+                    return;
+                }
+
+                isSlotSpinning = true;
+                const bet = slotBet;
+                state.balance -= bet;
+                state.totalSpins += 1;
+                updateAllUI();
+
+                const btn = document.getElementById("spinSlotBtn");
+                const statusEl = document.getElementById("slotStatusText");
+                const rEls = [document.getElementById("reel1"), document.getElementById("reel2"), document.getElementById("reel3")];
+                const boxEls = [document.getElementById("reelBox1"), document.getElementById("reelBox2"), document.getElementById("reelBox3")];
+
+                btn.disabled = true;
+                boxEls.forEach(b => b.classList.remove("win-glow"));
+                rEls.forEach(r => r.classList.add("spinning-symbol"));
+                statusEl.textContent = "🎰 滚轮飞速旋转中... 祈祷高倍连线！";
+                statusEl.style.color = "#fbbf24";
+
+                const spinTimer = setInterval(() => {
+                    rEls.forEach(r => {
+                        r.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)].icon;
+                    });
+                    playTone(360 + Math.random() * 140, "triangle", 0.04, 0.03);
+                }, 70);
+
+                const roll = Math.random();
+                let res = [];
+                if (roll < 0.24) {
+                    const sym = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+                    res = [sym, sym, sym];
+                } else if (roll < 0.65) {
+                    const sym = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+                    let other = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+                    while (other.icon === sym.icon) {
+                        other = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+                    }
+                    const pairPos = Math.floor(Math.random() * 3);
+                    if (pairPos === 0) res = [sym, sym, other];
+                    else if (pairPos === 1) res = [other, sym, sym];
+                    else res = [sym, other, sym];
+                } else {
+                    const shuffled = SLOT_SYMBOLS.slice().sort(() => Math.random() - 0.5);
+                    res = [shuffled[0], shuffled[1], shuffled[2]];
+                }
+
+                [550, 900, 1250].forEach((delay, idx) => {
+                    setTimeout(() => {
+                        if (idx === 2) clearInterval(spinTimer);
+                        rEls[idx].classList.remove("spinning-symbol");
+                        rEls[idx].textContent = res[idx].icon;
+                        playTone(480 + idx * 110, "sine", 0.08, 0.06);
+
+                        if (idx === 2) {
+                            settleSlotResult(res, bet, statusEl, boxEls, btn);
+                        }
+                    }, delay);
+                });
+            }
+
+            function settleSlotResult(res, bet, statusEl, boxEls, btn) {
+                let mult = 0;
+                let winName = "";
+                if (res[0].icon === res[1].icon && res[1].icon === res[2].icon) {
+                    mult = res[0].mult3;
+                    winName = `三连${res[0].name} (${mult}x)`;
+                    boxEls.forEach(b => b.classList.add("win-glow"));
+                } else if (res[0].icon === res[1].icon || res[1].icon === res[2].icon || res[0].icon === res[2].icon) {
+                    const pairSym = res[0].icon === res[1].icon ? res[0] : (res[1].icon === res[2].icon ? res[1] : res[0]);
+                    mult = pairSym.mult2;
+                    winName = `两连${pairSym.name} (${mult}x)`;
+                    boxEls.forEach(b => b.classList.add("win-glow"));
+                }
+
+                if (mult > 0) {
+                    const payout = Math.round(bet * mult);
+                    const net = payout - bet;
+                    state.balance += payout;
+                    state.totalWins += 1;
+                    state.netProfit += net;
+
+                    statusEl.textContent = `🎉 恭喜中奖！${winName}，赢得 ${payout.toLocaleString()} 虚拟币！`;
+                    statusEl.style.color = "#34d399";
+                    playWinSound(mult >= 10);
+                    spawnFloatScore(`+${payout.toLocaleString()} 🪙`, document.getElementById("reelBox2"));
+                    addHistory("win", `🎰 老虎机中奖 ${mult}x`, net, `${res.map(x => x.icon).join("")} · 投入 ${bet} 返还 ${payout}`);
+                    setTicker(`🎰 老虎机命中 ${winName}！返还 ${payout.toLocaleString()} 虚拟币！`, "#34d399");
+                } else {
+                    state.netProfit -= bet;
+                    statusEl.textContent = `💨 本局 [${res.map(x => x.icon).join(" ")}] 差一点点，下把必爆！`;
+                    statusEl.style.color = "#94a3b8";
+                    addHistory("loss", `🎰 老虎机未中`, -bet, `${res.map(x => x.icon).join("")} · 投入 ${bet}`);
+                }
+
+                if (slotBet > state.balance) {
+                    setSlotBet(state.balance > 0 ? Math.min(10, state.balance) : 10);
+                }
+
+                isSlotSpinning = false;
+                btn.disabled = false;
+                accelerateContracts(5);
+                saveState();
+                updateAllUI();
+            }
+            const WHEEL_ITEMS = [
+                { label: "谢谢参与", mult: 0,   weight: 22, bg: "#e11d48", fg: "#ffffff" },
+                { label: "1.5x",     mult: 1.5, weight: 20, bg: "#059669", fg: "#ffffff" },
+                { label: "2x",       mult: 2,   weight: 16, bg: "#0284c7", fg: "#ffffff" },
+                { label: "5x 大奖",  mult: 5,   weight: 9,  bg: "#ea580c", fg: "#ffffff" },
+                { label: "2x",       mult: 2,   weight: 15, bg: "#0ea5e9", fg: "#ffffff" },
+                { label: "3x",       mult: 3,   weight: 11, bg: "#7c3aed", fg: "#ffffff" },
+                { label: "8x 暴击",  mult: 8,   weight: 4,  bg: "#db2777", fg: "#ffffff" },
+                { label: "15x 超级", mult: 15,  weight: 3,  bg: "#f59e0b", fg: "#0f172a" }
+            ];
+
+            let wheelBet = 10;
+            let wheelAngle = 0;
+            let isWheelSpinning = false;
+
+            function drawWheelCanvas() {
+                const canvas = document.getElementById("wheelCanvas");
+                if (!canvas) return;
+                const ctx = canvas.getContext("2d");
+                const size = canvas.width;
+                const cx = size / 2;
+                const r = cx - 4;
+                const arc = (2 * Math.PI) / WHEEL_ITEMS.length;
+
+                ctx.clearRect(0, 0, size, size);
+                WHEEL_ITEMS.forEach((item, i) => {
+                    const start = wheelAngle + i * arc;
+                    const end = start + arc;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cx);
+                    ctx.arc(cx, cx, r, start, end);
+                    ctx.closePath();
+                    ctx.fillStyle = item.bg;
+                    ctx.fill();
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = "#0f172a";
+                    ctx.stroke();
+
+                    ctx.save();
+                    ctx.translate(cx, cx);
+                    ctx.rotate(start + arc / 2);
+                    ctx.textAlign = "right";
+                    ctx.fillStyle = item.fg;
+                    ctx.font = "bold 14px sans-serif";
+                    ctx.fillText(item.label, r - 14, 5);
+                    ctx.restore();
+                });
+            }
+
+            function setWheelBet(val) {
+                if (isWheelSpinning) return;
+                wheelBet = val;
+                document.getElementById("wheelBetLabel").textContent = val.toLocaleString();
+                document.querySelectorAll("#wheelBetGroup .chip-btn[data-bet]").forEach(b => {
+                    b.classList.toggle("active", Number(b.dataset.bet) === val);
+                });
+            }
+
+            function spinWheelGame() {
+                if (isWheelSpinning) return;
+                if (wheelBet <= 0 || state.balance < wheelBet) {
+                    setTicker("虚拟积分不足！请先申请贷款或重置初始化。", "#fb7185");
+                    return;
+                }
+
+                isWheelSpinning = true;
+                const bet = wheelBet;
+                state.balance -= bet;
+                state.totalSpins += 1;
+                updateAllUI();
+
+                const btn = document.getElementById("spinWheelBtn");
+                const statusEl = document.getElementById("wheelStatusText");
+                btn.disabled = true;
+                statusEl.textContent = "🎡 轮盘高速飞转中... 锁定高倍大奖！";
+                statusEl.style.color = "#fbbf24";
+
+                const totalW = WHEEL_ITEMS.reduce((s, x) => s + x.weight, 0);
+                let rand = Math.random() * totalW;
+                let winIdx = 1;
+                for (let i = 0; i < WHEEL_ITEMS.length; i++) {
+                    if (rand < WHEEL_ITEMS[i].weight) { winIdx = i; break; }
+                    rand -= WHEEL_ITEMS[i].weight;
+                }
+
+                const arc = (2 * Math.PI) / WHEEL_ITEMS.length;
+                const pointerAngle = 1.5 * Math.PI;
+                const offset = (0.25 + Math.random() * 0.5) * arc;
+                let targetMod = (pointerAngle - (winIdx * arc + offset)) % (2 * Math.PI);
+                if (targetMod < 0) targetMod += 2 * Math.PI;
+
+                const curMod = ((wheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                let delta = targetMod - curMod;
+                if (delta < 0) delta += 2 * Math.PI;
+
+                const startAngle = wheelAngle;
+                const endAngle = startAngle + 6 * 2 * Math.PI + delta;
+                const duration = 2600;
+                const t0 = performance.now();
+                let lastSeg = -1;
+
+                function step(now) {
+                    const p = Math.min((now - t0) / duration, 1);
+                    const ease = 1 - Math.pow(1 - p, 4);
+                    wheelAngle = startAngle + (endAngle - startAngle) * ease;
+                    drawWheelCanvas();
+
+                    const seg = Math.floor((wheelAngle % (2 * Math.PI)) / arc);
+                    if (seg !== lastSeg) {
+                        lastSeg = seg;
+                        playTone(720, "sine", 0.02, 0.025);
+                    }
+
+                    if (p < 1) {
+                        requestAnimationFrame(step);
+                    } else {
+                        wheelAngle = endAngle % (2 * Math.PI);
+                        drawWheelCanvas();
+                        const hit = WHEEL_ITEMS[winIdx];
+                        const payout = Math.round(bet * hit.mult);
+                        const net = payout - bet;
+
+                        if (payout > 0) {
+                            state.balance += payout;
+                            state.totalWins += 1;
+                            state.netProfit += net;
+                            statusEl.textContent = `🎉 指针命中 [${hit.label}]！赢得 ${payout.toLocaleString()} 虚拟币！`;
+                            statusEl.style.color = "#34d399";
+                            playWinSound(hit.mult >= 5);
+                            spawnFloatScore(`+${payout.toLocaleString()} 🪙`, document.getElementById("wheelCanvas"));
+                            addHistory("win", `🎡 大转盘 ${hit.label}`, net, `投入 ${bet} 返还 ${payout}`);
+                            setTicker(`🎡 幸运大转盘命中 [${hit.label}]，赢得 ${payout.toLocaleString()} 虚拟币！`, "#34d399");
+                        } else {
+                            state.netProfit -= bet;
+                            statusEl.textContent = `😅 命中 [谢谢参与]，再来一局 75% 概率翻盘！`;
+                            statusEl.style.color = "#fb7185";
+                            addHistory("loss", `🎡 大转盘未中`, -bet, `投入 ${bet}`);
+                        }
+
+                        if (wheelBet > state.balance) {
+                            setWheelBet(state.balance > 0 ? Math.min(10, state.balance) : 10);
+                        }
+                        isWheelSpinning = false;
+                        btn.disabled = false;
+                        accelerateContracts(5);
+                        saveState();
+                        updateAllUI();
+                    }
+                }
+                requestAnimationFrame(step);
+            }
+            const HORSES = [
+                { id: 1, name: "1号烈焰赤兔", icon: "🐎", odds: 2.2, color: "#f43f5e", speed: 1.07 },
+                { id: 2, name: "2号闪电白龙", icon: "🦄", odds: 3.2, color: "#38bdf8", speed: 1.02 },
+                { id: 3, name: "3号幽灵黑马", icon: "🦓", odds: 4.8, color: "#a855f7", speed: 0.97 },
+                { id: 4, name: "4号黄金神驹", icon: "👑", odds: 8.0, color: "#fbbf24", speed: 0.92 }
+            ];
+
+            let selectedHorseId = 1;
+            let horseBet = 10;
+            let isHorseRacing = false;
+
+            function renderHorseUI() {
+                const tracksEl = document.getElementById("horseTracksContainer");
+                const finishLine = `<div class="finish-line"></div>`;
+                tracksEl.innerHTML = finishLine + HORSES.map((h, i) => `
+                    <div class="lane-row">
+                        <div class="lane-meta">
+                            <span>
+                                <strong style="color:${h.color};">[${h.odds.toFixed(1)}x]</strong> ${h.name}
+                                <span id="horseNitro_${i}" class="hidden" style="color:#fbbf24; font-weight:900; margin-left:6px;">🔥 氮气冲刺!</span>
+                            </span>
+                            <span id="horsePct_${i}" style="color:#94a3b8; font-variant-numeric:tabular-nums;">0%</span>
+                        </div>
+                        <div class="lane-track">
+                            <div id="horseFill_${i}" class="lane-fill" style="width:0%; background:${h.color};"></div>
+                            <div id="horseRunner_${i}" class="horse-icon" style="transform:translateX(0px) scaleX(-1);">${h.icon}</div>
+                        </div>
+                    </div>
+                `).join("");
+
+                const cardsEl = document.getElementById("horseSelectGrid");
+                cardsEl.innerHTML = HORSES.map(h => {
+                    const sel = h.id === selectedHorseId;
+                    return `
+                        <button type="button" class="horse-card ${sel ? "selected" : ""}" data-hid="${h.id}">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                                <span style="font-size:20px;">${h.icon}</span>
+                                <strong style="color:${h.color}; font-size:13px;">${h.odds.toFixed(1)}x</strong>
+                            </div>
+                            <div style="font-size:12px; font-weight:800;">${h.name}</div>
+                            <div style="font-size:11px; color:${sel ? "#fbbf24" : "#64748b"}; margin-top:2px;">
+                                ${sel ? "✔ 已选冠军" : "点击选择"}
+                            </div>
+                        </button>
+                    `;
+                }).join("");
+
+                cardsEl.querySelectorAll(".horse-card").forEach(btn => {
+                    btn.onclick = () => {
+                        if (isHorseRacing) return;
+                        selectedHorseId = Number(btn.dataset.hid);
+                        playTone(540, "sine", 0.05, 0.05);
+                        renderHorseUI();
+                    };
+                });
+
+                const chosen = HORSES.find(h => h.id === selectedHorseId);
+                document.getElementById("selectedHorseLabel").textContent = chosen.name;
+            }
+
+            function setHorseBet(val) {
+                if (isHorseRacing) return;
+                horseBet = val;
+                document.getElementById("horseBetLabel").textContent = val.toLocaleString();
+                document.querySelectorAll("#horseBetGroup .chip-btn[data-bet]").forEach(b => {
+                    b.classList.toggle("active", Number(b.dataset.bet) === val);
+                });
+            }
+
+            function startHorseRace() {
+                if (isHorseRacing) return;
+                if (horseBet <= 0 || state.balance < horseBet) {
+                    setTicker("虚拟积分不足！请先申请贷款或重置初始化。", "#fb7185");
+                    return;
+                }
+
+                isHorseRacing = true;
+                const bet = horseBet;
+                const chosen = HORSES.find(h => h.id === selectedHorseId);
+                state.balance -= bet;
+                state.totalSpins += 1;
+                updateAllUI();
+                playTone(620, "sawtooth", 0.14, 0.06);
+
+                const btn = document.getElementById("startHorseBtn");
+                const statusEl = document.getElementById("horseStatusText");
+                btn.disabled = true;
+
+                const pos = [0, 0, 0, 0];
+                const timer = setInterval(() => {
+                    let leader = 0;
+                    let maxP = -1;
+
+                    HORSES.forEach((h, i) => {
+                        const isPick = h.id === chosen.id;
+                        const nitro = Math.random() < (isPick ? 0.25 : 0.16);
+                        const step = (Math.random() * 1.7 + 0.5) * h.speed * (nitro ? 1.75 : 1) + (isPick ? 0.15 : 0);
+                        pos[i] = Math.min(100, pos[i] + step);
+
+                        const nitroEl = document.getElementById(`horseNitro_${i}`);
+                        if (nitro && pos[i] < 98) nitroEl.classList.remove("hidden");
+                        else nitroEl.classList.add("hidden");
+
+                        const runner = document.getElementById(`horseRunner_${i}`);
+                        const fill = document.getElementById(`horseFill_${i}`);
+                        const pct = document.getElementById(`horsePct_${i}`);
+                        const trackW = Math.max(120, runner.parentElement.clientWidth - 42);
+
+                        runner.style.transform = `translateX(${(pos[i] / 100) * trackW}px) scaleX(-1)`;
+                        fill.style.width = pos[i] + "%";
+                        pct.textContent = Math.floor(pos[i]) + "%";
+
+                        if (pos[i] > maxP) {
+                            maxP = pos[i];
+                            leader = i;
+                        }
+                    });
+
+                    statusEl.textContent = `🔥 激烈角逐中！当前领先：${HORSES[leader].name}`;
+
+                    if (maxP >= 100) {
+                        clearInterval(timer);
+                        HORSES.forEach((_, i) => document.getElementById(`horseNitro_${i}`).classList.add("hidden"));
+                        const winHorse = HORSES[leader];
+
+                        if (winHorse.id === chosen.id) {
+                            const payout = Math.round(bet * chosen.odds);
+                            const net = payout - bet;
+                            state.balance += payout;
+                            state.totalWins += 1;
+                            state.netProfit += net;
+                            statusEl.textContent = `🏆 【${winHorse.name}】率先冲线！您赢得 ${payout.toLocaleString()} 虚拟币！`;
+                            statusEl.style.color = "#34d399";
+                            playWinSound(true);
+                            spawnFloatScore(`+${payout.toLocaleString()} 🪙`, document.getElementById("horseTracksContainer"));
+                            addHistory("win", `🐎 赛马夺冠 ${winHorse.odds}x`, net, `押注 ${winHorse.name} · 返还 ${payout}`);
+                            setTicker(`🏆 恭喜！【${winHorse.name}】夺冠，赢得 ${payout.toLocaleString()} 虚拟币！`, "#34d399");
+                        } else {
+                            state.netProfit -= bet;
+                            statusEl.textContent = `🏁 冠军是【${winHorse.name}】，您押注的【${chosen.name}】惜败！`;
+                            statusEl.style.color = "#fb7185";
+                            addHistory("loss", `🐎 赛马未中`, -bet, `冠军 ${winHorse.name} · 损失 ${bet}`);
+                        }
+
+                        if (horseBet > state.balance) {
+                            setHorseBet(state.balance > 0 ? Math.min(10, state.balance) : 10);
+                        }
+                        isHorseRacing = false;
+                        btn.disabled = false;
+                        accelerateContracts(5);
+                        saveState();
+                        updateAllUI();
+                    }
+                }, 60);
+            }
+            const PLINKO_ROWS = 8;
+            const PLINKO_SLOTS = [10, 5, 2.5, 1.5, 1.2, 1.5, 2.5, 5, 10];
+            const SLOT_COLORS = ["#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4", "#10b981", "#06b6d4", "#8b5cf6", "#ec4899", "#f59e0b"];
+
+            let plinkoBet = 10;
+            let pegs = [];
+            let balls = [];
+            let slotLit = new Array(PLINKO_SLOTS.length).fill(0);
+
+            function setPlinkoBet(val) {
+                plinkoBet = val;
+                document.getElementById("plinko1xLabel").textContent = val.toLocaleString();
+                document.getElementById("plinko5xLabel").textContent = (val * 5).toLocaleString();
+                document.querySelectorAll("#plinkoBetGroup .chip-btn[data-bet]").forEach(b => {
+                    b.classList.toggle("active", Number(b.dataset.bet) === val);
+                });
+            }
+
+            function initPlinko() {
+                const canvas = document.getElementById("plinkoCanvas");
+                if (!canvas) return;
+                const W = canvas.width;
+                const H = canvas.height;
+                pegs = [];
+                const startY = 56;
+                const endY = H - 56;
+                const rowGap = (endY - startY) / (PLINKO_ROWS - 1);
+                const colGap = 40;
+
+                for (let r = 0; r < PLINKO_ROWS; r++) {
+                    const cols = r + 3;
+                    const rowW = (cols - 1) * colGap;
+                    const sx = (W - rowW) / 2;
+                    for (let c = 0; c < cols; c++) {
+                        pegs.push({ x: sx + c * colGap, y: startY + r * rowGap, row: r, glow: 0 });
+                    }
+                }
+                requestAnimationFrame(loopPlinko);
+            }
+
+            function dropBalls(count) {
+                const cost = plinkoBet * count;
+                if (plinkoBet <= 0 || state.balance < cost) {
+                    setTicker(`发射 ${count} 颗弹珠需要 ${cost} 虚拟币，当前余额不足！`, "#fb7185");
+                    return;
+                }
+                state.balance -= cost;
+                updateAllUI();
+
+                const canvas = document.getElementById("plinkoCanvas");
+                const W = canvas ? canvas.width : 420;
+                for (let i = 0; i < count; i++) {
+                    setTimeout(() => {
+                        balls.push({
+                            x: W / 2 + (Math.random() - 0.5) * 18,
+                            y: 22,
+                            vx: (Math.random() - 0.5) * 2.2,
+                            vy: 1.5,
+                            r: 6.5,
+                            bet: plinkoBet
+                        });
+                        document.getElementById("activeBallsCount").textContent = balls.length;
+                        playTone(520 + i * 35, "sine", 0.05, 0.04);
+                    }, i * 120);
+                }
+            }
+
+            function loopPlinko() {
+                const canvas = document.getElementById("plinkoCanvas");
+                if (!canvas) return;
+                const ctx = canvas.getContext("2d");
+                const W = canvas.width;
+                const H = canvas.height;
+
+                ctx.clearRect(0, 0, W, H);
+
+                ctx.fillStyle = "rgba(34, 211, 238, 0.16)";
+                ctx.beginPath();
+                ctx.arc(W / 2, 16, 18, 0, Math.PI * 2);
+                ctx.fill();
+
+                const pegR = 4.2;
+                for (const p of pegs) {
+                    if (p.glow > 0) {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, pegR + p.glow * 5, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(34, 211, 238, ${p.glow * 0.45})`;
+                        ctx.fill();
+                        p.glow = Math.max(0, p.glow - 0.06);
+                    }
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, pegR, 0, Math.PI * 2);
+                    ctx.fillStyle = p.glow > 0.2 ? "#67e8f9" : "#cbd5e1";
+                    ctx.fill();
+                }
+
+                const colGap = 40;
+                const totalW = PLINKO_SLOTS.length * colGap;
+                const startX = (W - totalW) / 2;
+                const slotY = H - 38;
+                const slotH = 30;
+
+                for (let i = 0; i < PLINKO_SLOTS.length; i++) {
+                    const sx = startX + i * colGap + 2;
+                    const sw = colGap - 4;
+                    const lit = slotLit[i] > 0;
+                    if (lit) slotLit[i] -= 1;
+
+                    ctx.fillStyle = SLOT_COLORS[i];
+                    ctx.globalAlpha = lit ? 1 : 0.85;
+                    ctx.fillRect(sx, lit ? slotY + 3 : slotY, sw, slotH);
+                    ctx.globalAlpha = 1;
+
+                    ctx.fillStyle = (i === 0 || i === 8) ? "#070b14" : "#ffffff";
+                    ctx.font = "bold 11px sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(PLINKO_SLOTS[i] + "x", sx + sw / 2, (lit ? slotY + 3 : slotY) + 19);
+                }
+
+                for (let i = balls.length - 1; i >= 0; i--) {
+                    const b = balls[i];
+                    b.vy += 0.24;
+                    b.x += b.vx;
+                    b.y += b.vy;
+
+                    if (b.x < 18) { b.x = 18; b.vx = Math.abs(b.vx) * 0.7; }
+                    if (b.x > W - 18) { b.x = W - 18; b.vx = -Math.abs(b.vx) * 0.7; }
+
+                    for (const p of pegs) {
+                        const dx = b.x - p.x;
+                        const dy = b.y - p.y;
+                        const dist = Math.hypot(dx, dy);
+                        const minD = b.r + pegR;
+                        if (dist < minD && dist > 0) {
+                            const nx = dx / dist;
+                            const ny = dy / dist;
+                            b.x = p.x + nx * (minD + 0.5);
+                            b.y = p.y + ny * (minD + 0.5);
+                            const spd = Math.hypot(b.vx, b.vy) * 0.56;
+                            const bias = (Math.random() < 0.5 ? -1 : 1) * (0.45 + Math.random() * 0.55);
+                            b.vx = nx * spd + bias;
+                            b.vy = Math.max(0.8, Math.abs(ny * spd));
+                            p.glow = 1;
+                            playTone(420 + p.row * 35, "triangle", 0.04, 0.03);
+                        }
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                    ctx.fillStyle = "#fbbf24";
+                    ctx.fill();
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.stroke();
+
+                    if (b.y >= slotY) {
+                        let idx = Math.floor((b.x - startX) / colGap);
+                        idx = Math.max(0, Math.min(PLINKO_SLOTS.length - 1, idx));
+                        const mult = PLINKO_SLOTS[idx];
+                        const payout = Math.round(b.bet * mult);
+                        const net = payout - b.bet;
+
+                        slotLit[idx] = 14;
+                        state.balance += payout;
+                        state.totalSpins += 1;
+                        state.totalWins += 1;
+                        state.netProfit += net;
+
+                        document.getElementById("plinkoStatusText").textContent = `🎯 弹珠落入 [${mult}x] 槽位！单颗返还 ${payout.toLocaleString()} 币！`;
+                        if (mult >= 5) {
+                            playWinSound(mult >= 10);
+                            spawnFloatScore(`+${payout.toLocaleString()} 🪙 (${mult}x)`, canvas);
+                        } else {
+                            playTone(680, "sine", 0.06, 0.05);
+                        }
+
+                        addHistory("win", `🔮 弹珠落入 ${mult}x`, net, `投入 ${b.bet} 返还 ${payout}`);
+                        balls.splice(i, 1);
+                        document.getElementById("activeBallsCount").textContent = balls.length;
+                        accelerateContracts(2);
+                        saveState();
+                        updateAllUI();
+                    }
+                }
+
+                requestAnimationFrame(loopPlinko);
+            }
+            function bindAllEvents() {
+                document.querySelectorAll(".tab-btn").forEach(btn => {
+                    btn.onclick = () => {
+                        const target = btn.dataset.tab;
+                        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+                        ["slot", "wheel", "horse", "plinko"].forEach(name => {
+                            const panel = document.getElementById("panel-" + name);
+                            if (panel) panel.classList.toggle("hidden", name !== target);
+                        });
+                        playTone(560, "sine", 0.05, 0.04);
+                        if (target === "wheel") drawWheelCanvas();
+                    };
+                });
+
+                document.getElementById("openLendBtn").onclick = openLendModal;
+                document.getElementById("sideNewLendBtn").onclick = openLendModal;
+                document.getElementById("headerLendCard").onclick = openLendModal;
+                document.getElementById("openLoanBtn").onclick = openLoanModal;
+                document.getElementById("openResetBtn").onclick = () => openModal("resetModal");
+                document.getElementById("confirmResetBtn").onclick = executeResetAll;
+
+                document.getElementById("soundToggleBtn").onclick = () => {
+                    soundOn = !soundOn;
+                    document.getElementById("soundIcon").textContent = soundOn ? "🔊" : "🔇";
+                    if (soundOn) playTone(660, "sine", 0.08, 0.06);
+                };
+
+                document.querySelectorAll("[data-close]").forEach(btn => {
+                    btn.onclick = () => closeModal(btn.dataset.close);
+                });
+                document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+                    backdrop.onclick = (e) => {
+                        if (e.target === backdrop) backdrop.classList.add("hidden");
+                    };
+                });
+
+                document.querySelectorAll("[data-loan]").forEach(btn => {
+                    btn.onclick = () => takeBankLoan(Number(btn.dataset.loan));
+                });
+                document.getElementById("repayPartialBtn").onclick = () => repayBankDebt(false);
+                document.getElementById("repayAllBtn").onclick = () => repayBankDebt(true);
+
+                document.querySelectorAll(".lend-quick-btn").forEach(btn => {
+                    btn.onclick = () => {
+                        document.getElementById("lendAmountInput").value = btn.dataset.val;
+                        updateLendPreview();
+                    };
+                });
+                document.getElementById("lendHalfBtn").onclick = () => {
+                    document.getElementById("lendAmountInput").value = Math.max(10, Math.floor(state.balance / 2));
+                    updateLendPreview();
+                };
+                document.getElementById("lendAllBtn").onclick = () => {
+                    document.getElementById("lendAmountInput").value = Math.floor(state.balance);
+                    updateLendPreview();
+                };
+                document.getElementById("lendAmountInput").oninput = updateLendPreview;
+                document.getElementById("confirmLendBtn").onclick = createLendContract;
+                document.getElementById("collectAllReadyBtn").onclick = () => {
+                    const readyIds = state.lentContracts.filter(c => c.status === "ready").map(c => c.id);
+                    if (readyIds.length === 0) {
+                        setTicker("暂无已到期的放贷合同可一键领取。", "#94a3b8");
+                        return;
+                    }
+                    readyIds.forEach(id => collectContract(id));
+                };
+
+                document.getElementById("togglePaytableBtn").onclick = () => {
+                    document.getElementById("paytableBox").classList.toggle("hidden");
+                };
+                document.querySelectorAll("#slotBetGroup .chip-btn[data-bet]").forEach(btn => {
+                    btn.onclick = () => setSlotBet(Number(btn.dataset.bet));
+                });
+                document.getElementById("slotAllInBtn").onclick = () => {
+                    if (state.balance <= 0) { setTicker("余额为 0，请先借款或重置！", "#fb7185"); return; }
+                    setSlotBet(Math.floor(state.balance));
+                    document.getElementById("slotBetLabel").textContent = `${Math.floor(state.balance).toLocaleString()} (梭哈)`;
+                };
+                document.getElementById("spinSlotBtn").onclick = spinSlot;
+
+                document.querySelectorAll("#wheelBetGroup .chip-btn[data-bet]").forEach(btn => {
+                    btn.onclick = () => setWheelBet(Number(btn.dataset.bet));
+                });
+                document.getElementById("wheelAllInBtn").onclick = () => {
+                    if (state.balance <= 0) { setTicker("余额为 0，请先借款或重置！", "#fb7185"); return; }
+                    setWheelBet(Math.floor(state.balance));
+                    document.getElementById("wheelBetLabel").textContent = `${Math.floor(state.balance).toLocaleString()} (梭哈)`;
+                };
+                document.getElementById("spinWheelBtn").onclick = spinWheelGame;
+
+                document.querySelectorAll("#horseBetGroup .chip-btn[data-bet]").forEach(btn => {
+                    btn.onclick = () => setHorseBet(Number(btn.dataset.bet));
+                });
+                document.getElementById("horseAllInBtn").onclick = () => {
+                    if (state.balance <= 0) { setTicker("余额为 0，请先借款或重置！", "#fb7185"); return; }
+                    setHorseBet(Math.floor(state.balance));
+                    document.getElementById("horseBetLabel").textContent = `${Math.floor(state.balance).toLocaleString()} (梭哈)`;
+                };
+                document.getElementById("startHorseBtn").onclick = startHorseRace;
+
+                document.querySelectorAll("#plinkoBetGroup .chip-btn[data-bet]").forEach(btn => {
+                    btn.onclick = () => setPlinkoBet(Number(btn.dataset.bet));
+                });
+                document.getElementById("drop1BallBtn").onclick = () => dropBalls(1);
+                document.getElementById("drop5BallsBtn").onclick = () => dropBalls(5);
+            }
+
+            loadState();
+            bindAllEvents();
+            drawWheelCanvas();
+            renderHorseUI();
+            initPlinko();
+            updateAllUI();
+        })();
+    </script>
+</body>
+</html>
