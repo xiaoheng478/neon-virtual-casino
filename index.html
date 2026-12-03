@@ -1037,6 +1037,83 @@
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: #070b14; }
         ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+
+        /* ===== 启动界面 / 双模式 ===== */
+        .start-overlay {
+            position: fixed; inset: 0; z-index: 9000;
+            background: radial-gradient(circle at 50% 18%, rgba(37,99,235,0.28), rgba(2,6,23,0.97) 62%);
+            display: flex; align-items: center; justify-content: center;
+            padding: 18px; overflow-y: auto;
+        }
+        .start-overlay.hidden { display: none; }
+        .start-box {
+            width: 100%; max-width: 720px;
+            background: linear-gradient(160deg, #0b1220, #080d18);
+            border: 1px solid rgba(56,189,248,0.35); border-radius: 20px;
+            padding: 24px 20px; box-shadow: 0 0 60px rgba(56,189,248,0.18);
+        }
+        .start-title {
+            font-size: 25px; font-weight: 900; text-align: center;
+            background: linear-gradient(90deg, #fbbf24, #22d3ee, #a855f7);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .start-sub { text-align: center; color: #94a3b8; font-size: 12.5px; margin-top: 8px; }
+        .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+        .mode-card {
+            text-align: left; background: #0f172a; border: 1px solid #1e293b;
+            border-radius: 16px; padding: 15px 14px; cursor: pointer;
+            transition: transform .15s, border-color .15s, box-shadow .15s;
+            color: #e2e8f0; user-select: none;
+        }
+        .mode-card:hover { transform: translateY(-3px); }
+        .mode-card.free:hover { border-color: #34d399; box-shadow: 0 10px 26px rgba(52,211,153,0.18); }
+        .mode-card.survival:hover { border-color: #fb7185; box-shadow: 0 10px 26px rgba(251,113,133,0.18); }
+        .mode-icon { font-size: 24px; }
+        .mode-name { font-size: 17px; font-weight: 900; margin-top: 2px; }
+        .mode-desc { font-size: 11.5px; color: #94a3b8; margin-top: 6px; line-height: 1.6; }
+        .mode-list { margin: 8px 0 0; padding-left: 16px; font-size: 11.5px; color: #cbd5e1; line-height: 1.85; }
+        .mode-list li::marker { color: #38bdf8; }
+        .start-note { margin-top: 16px; font-size: 11.5px; color: #64748b; text-align: center; line-height: 1.8; }
+        .gameover-stats {
+            margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+            font-size: 12.5px; color: #94a3b8;
+        }
+        .gameover-stats > div {
+            background: #0f172a; border: 1px solid #1e293b; border-radius: 10px;
+            padding: 8px 12px;
+        }
+
+        /* ===== 踩地雷 ===== */
+        .mines-wrap { margin-top: 6px; display: flex; justify-content: center; }
+        .mines-grid {
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+            width: 100%; max-width: 400px;
+        }
+        .mine-cell {
+            aspect-ratio: 1 / 1; border-radius: 12px; border: 1px solid #1e293b;
+            background: linear-gradient(160deg, #111c33, #0b1324);
+            color: #475569; font-size: 19px; font-weight: 900; cursor: pointer;
+            transition: transform .12s, border-color .12s, background .12s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .mine-cell:hover:not(.revealed):not(.boom):not(.dim) { border-color: #38bdf8; transform: translateY(-2px); }
+        .mine-cell.revealed {
+            background: linear-gradient(160deg, #064e3b, #042f2e);
+            border-color: #34d399; color: #a7f3d0; cursor: default;
+        }
+        .mine-cell.boom {
+            background: linear-gradient(160deg, #7f1d1d, #450a0a);
+            border-color: #f87171; color: #fecaca;
+        }
+        .mine-cell.dim { opacity: .4; cursor: default; }
+        .mines-actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+        .mines-actions > button { flex: 1 1 200px; }
+        @media (max-width: 640px) {
+            .mode-grid { grid-template-columns: 1fr; }
+            .start-box { padding: 18px 14px; }
+            .start-title { font-size: 20px; }
+            .mode-desc, .mode-list { font-size: 11px; }
+        }
     </style>
 </head>
 <body>
@@ -1053,8 +1130,9 @@
                     <div class="brand-title-row">
                         <h1 class="brand-title">霓虹虚拟娱乐城</h1>
                         <span class="badge-high-win">零依赖高爆版</span>
+                        <span id="modeBadge" class="tag-mini" style="background:rgba(52,211,153,0.16); color:#34d399;">🎲 自由模式</span>
                     </div>
-                    <p class="brand-sub">初始 500 币 · 银行借贷 · +50%高息放贷 · 四大高爆街机</p>
+                    <p class="brand-sub">初始 500 币 · 双模式 · 随机赔率 · 五大玩法</p>
                 </div>
             </div>
 
@@ -1093,6 +1171,9 @@
                     <button id="soundToggleBtn" class="btn-pill btn-sound" title="开关合成音效">
                         <span id="soundIcon">🔊</span>
                     </button>
+                    <button id="openModeBtn" class="btn-pill btn-sound" title="切换模式 / 重新开局">
+                        <span>🎭</span>
+                    </button>
                 </div>
             </div>
         </header>
@@ -1116,12 +1197,13 @@
                     <button class="tab-btn" data-tab="wheel">🎡 幸运大转盘</button>
                     <button class="tab-btn" data-tab="horse">🐎 极速赛马</button>
                     <button class="tab-btn" data-tab="plinko">🔮 幸运弹珠台</button>
+                    <button class="tab-btn" data-tab="mines">🧨 踩地雷</button>
                 </nav>
 
                 <section id="panel-slot" class="game-card">
                     <div class="game-header">
                         <div>
-                            <h2 class="game-title">🎰 皇家高爆老虎机 <span class="badge-high-win">综合中奖率 ~65%</span></h2>
+                            <h2 class="game-title">🎰 皇家高爆老虎机 <span class="badge-high-win">中奖率 · 赔率每局随机</span></h2>
                             <p class="game-desc">三连最高 30 倍超级头奖（💎💎💎），任意两连即享 1.5x ~ 3x 高频返还！</p>
                         </div>
                         <button id="togglePaytableBtn" class="chip-btn" style="color:#fbbf24; border:1px solid rgba(251,191,36,0.35);">
@@ -1169,7 +1251,7 @@
                 <section id="panel-wheel" class="game-card hidden">
                     <div class="game-header">
                         <div>
-                            <h2 class="game-title">🎡 超级幸运大转盘 <span class="badge-high-win">胜率 ~75% · 最高 15x</span></h2>
+                            <h2 class="game-title">🎡 超级幸运大转盘 <span class="badge-high-win">扇区权重每局随机 · 最高 15x</span></h2>
                             <p class="game-desc">8 个彩色扇区中 7 个为盈利区，平滑物理减速旋转，指针精准派彩！</p>
                         </div>
                     </div>
@@ -1295,6 +1377,38 @@
                         </div>
                     </div>
                 </section>
+
+                <section id="panel-mines" class="game-card hidden">
+                    <div class="game-header">
+                        <div>
+                            <h2 class="game-title">🧨 随机踩地雷 <span class="badge-high-win">25 格 · 3 雷 · 倍数逐格涨</span></h2>
+                            <p class="game-desc">开始后随机埋雷，每开一个安全格倍数上涨：1.5x → 1.8x → 2.1x ……，随时收手兑现；踩到雷本金全损。</p>
+                        </div>
+                        <span id="minesMultLabel" class="chip-btn" style="color:#fbbf24; border:1px solid rgba(251,191,36,0.35);">当前 1.00x</span>
+                    </div>
+
+                    <div class="mines-wrap">
+                        <div id="minesGrid" class="mines-grid"></div>
+                    </div>
+
+                    <div class="bet-bar" style="margin-top:16px;">
+                        <span class="bet-label">单次下注积分：</span>
+                        <div class="bet-chips" id="minesBetGroup">
+                            <button class="chip-btn active" data-bet="10">10</button>
+                            <button class="chip-btn" data-bet="50">50</button>
+                            <button class="chip-btn" data-bet="100">100</button>
+                            <button class="chip-btn" data-bet="500">500</button>
+                            <button class="chip-btn allin" id="minesAllInBtn">🔥 梭哈</button>
+                        </div>
+                    </div>
+
+                    <div class="mines-actions">
+                        <button id="minesStartBtn" class="action-big-btn">🧨 开始布雷 (投入 <span id="minesBetLabel">10</span> 币)</button>
+                        <button id="minesCashBtn" class="action-big-btn" style="background:linear-gradient(135deg, #f59e0b, #fbbf24); color:#1f1300;" disabled>💰 收手兑现 (1.00x)</button>
+                    </div>
+
+                    <div id="minesStatusText" class="status-screen">下注后点「开始布雷」，然后逐格点开。</div>
+                </section>
             </div>
 
             <aside class="sidebar-col">
@@ -1324,6 +1438,59 @@
             </aside>
         </div>
     </div>
+    <div id="startOverlay" class="start-overlay">
+        <div class="start-box">
+            <div id="startMain">
+                <div class="start-title">🌃 霓虹虚拟娱乐城</div>
+                <p class="start-sub">胜率与赔率每局随机浮动 · 五大玩法 · 初始 500 虚拟币</p>
+                <div class="mode-grid">
+                    <div class="mode-card free" data-mode="free">
+                        <div class="mode-icon">🎲</div>
+                        <div class="mode-name">自由模式</div>
+                        <p class="mode-desc">沙盒玩法：随手借贷、随时重置，只为爽快体验随机赔率街机。</p>
+                        <ul class="mode-list">
+                            <li>初始 500 币</li>
+                            <li>贷款额度不限（借多少负债就加多少）</li>
+                            <li>输光可一键重置回 500 币</li>
+                        </ul>
+                    </div>
+                    <div class="mode-card survival" data-mode="survival">
+                        <div class="mode-icon">💀</div>
+                        <div class="mode-name">生存模式</div>
+                        <p class="mode-desc">有压力的挑战：额度受限，只能靠技术和运气活下去。</p>
+                        <ul class="mode-list">
+                            <li>初始 500 币</li>
+                            <li>贷款额度 = 当前余额的 10%</li>
+                            <li>余额归零 → 生存结束并结算战绩</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="start-note">
+                    新增 🧨 踩地雷：25 格随机埋 3 颗雷，安全格倍数 1.5x → 1.8x → 2.1x ……
+                    <br>每格 +0.3，涨到 3.6x 之后改为每格 +0.03。
+                    <br><span style="color:#94a3b8;">选择任意模式都会重新开局：余额回到 500 币、负债清零。</span>
+                </div>
+            </div>
+            <div id="startGameOver" class="hidden">
+                <div class="start-title" style="background:linear-gradient(90deg, #fb7185, #f59e0b); -webkit-background-clip:text; background-clip:text; color:transparent;">💀 生存结束</div>
+                <p class="start-sub">余额已归零，这一局到此为止。</p>
+                <div id="gameOverStats" class="gameover-stats"></div>
+                <div class="mode-grid" style="margin-top:18px;">
+                    <div class="mode-card survival" data-mode="survival">
+                        <div class="mode-icon">🔁</div>
+                        <div class="mode-name">再来一局</div>
+                        <p class="mode-desc">重置为 500 币，重新开始生存挑战。</p>
+                    </div>
+                    <div class="mode-card free" data-mode="free">
+                        <div class="mode-icon">🎲</div>
+                        <div class="mode-name">转自由模式</div>
+                        <p class="mode-desc">解除额度限制，随便玩。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="loanModal" class="modal-backdrop hidden">
         <div class="modal-box">
             <div class="modal-head">
@@ -1352,6 +1519,7 @@
                     <button class="loan-opt-btn" data-loan="2000">+2,000 币<br><span style="font-size:11px; font-weight:400; color:#94a3b8;">负债 +2,200</span></button>
                     <button class="loan-opt-btn" data-loan="10000">+10,000 币<br><span style="font-size:11px; font-weight:400; color:#94a3b8;">负债 +11,000</span></button>
                 </div>
+                <div id="loanCapInfo" style="font-size:11.5px; margin-top:8px; color:#34d399; line-height:1.7;"></div>
             </div>
 
             <div style="display:flex; gap:8px; margin-top:14px; border-top:1px solid #1e293b; padding-top:14px;">
@@ -1467,6 +1635,10 @@
                 } catch (e) {}
             }
 
+            const rnd = (min, max) => min + Math.random() * (max - min);
+            const jit = (base, pct) => base * rnd(1 - pct, 1 + pct);
+            const round2 = (v) => Math.round(v * 100) / 100;
+
             function playWinSound(big) {
                 const notes = big ? [523, 659, 784, 1046] : [523, 659, 784];
                 notes.forEach((f, idx) => {
@@ -1478,13 +1650,15 @@
             const INITIAL_BALANCE = 500;
 
             let state = {
+                mode: null,
                 balance: INITIAL_BALANCE,
                 debt: 0,
                 totalSpins: 0,
                 totalWins: 0,
                 netProfit: 0,
                 lentContracts: [],
-                history: []
+                history: [],
+                survivalEnded: false
             };
 
             function saveState() {
@@ -1571,6 +1745,14 @@
                 netEl.textContent = prefix + Math.floor(state.netProfit).toLocaleString();
                 netEl.style.color = state.netProfit >= 0 ? "#34d399" : "#fb7185";
 
+                updateModeBadge();
+                if (state.mode === "survival" && !state.survivalEnded && state.balance < 1
+                    && !isSlotSpinning && !isWheelSpinning && !isHorseRacing && !minesActive) {
+                    state.survivalEnded = true;
+                    saveState();
+                    openStartScreen(true);
+                }
+
                 renderLendContracts();
                 renderHistory();
             }
@@ -1616,10 +1798,32 @@
             function openLoanModal() {
                 document.getElementById("modalBalanceText").textContent = Math.floor(state.balance).toLocaleString() + " 币";
                 document.getElementById("modalDebtText").textContent = Math.floor(state.debt).toLocaleString() + " 币";
+                const capEl = document.getElementById("loanCapInfo");
+                if (capEl) {
+                    if (state.mode === "survival") {
+                        const cap = Math.floor(state.balance * 0.1);
+                        capEl.style.color = "#fb7185";
+                        capEl.innerHTML = `💀 生存模式额度：最多可借 <strong>${cap.toLocaleString()}</strong> 币（当前余额 ${Math.floor(state.balance).toLocaleString()} 的 10%），超出部分自动按额度发放。`;
+                    } else {
+                        capEl.style.color = "#34d399";
+                        capEl.innerHTML = `🎲 自由模式：额度不限，借多少就加多少负债（含 10% 利息）。`;
+                    }
+                }
                 openModal("loanModal");
             }
 
             function takeBankLoan(amount) {
+                if (state.mode === "survival") {
+                    const cap = Math.floor(state.balance * 0.1);
+                    if (cap < 1) {
+                        setTicker(`生存模式额度 = 余额的 10%，当前余额 ${Math.floor(state.balance)} 币，额度不足 1 币，无法借款。`, "#fb7185");
+                        return;
+                    }
+                    if (amount > cap) {
+                        amount = cap;
+                        setTicker(`生存模式单笔额度上限为余额的 10%，本笔按 ${amount.toLocaleString()} 币发放。`, "#fbbf24");
+                    }
+                }
                 const interest = Math.round(amount * 0.1);
                 const totalAddDebt = amount + interest;
                 state.balance += amount;
@@ -1658,15 +1862,21 @@
             }
 
             function executeResetAll() {
+                const keepMode = state.mode || "free";
                 state = {
+                    mode: keepMode,
                     balance: INITIAL_BALANCE,
                     debt: 0,
                     totalSpins: 0,
                     totalWins: 0,
                     netProfit: 0,
                     lentContracts: [],
-                    history: []
+                    history: [],
+                    survivalEnded: false
                 };
+                document.getElementById("startOverlay").classList.add("hidden");
+                document.getElementById("startMain").classList.remove("hidden");
+                document.getElementById("startGameOver").classList.add("hidden");
                 setSlotBet(10);
                 setWheelBet(10);
                 setHorseBet(10);
@@ -1993,12 +2203,15 @@
                     playTone(360 + Math.random() * 140, "triangle", 0.04, 0.03);
                 }, 70);
 
+                // 每局随机浮动：三连概率与两连概率都随机
+                const p3 = 0.24 * rnd(0.55, 1.55);
+                const pPair = 0.41 * rnd(0.7, 1.4);
                 const roll = Math.random();
                 let res = [];
-                if (roll < 0.24) {
+                if (roll < p3) {
                     const sym = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
                     res = [sym, sym, sym];
-                } else if (roll < 0.65) {
+                } else if (roll < p3 + pPair) {
                     const sym = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
                     let other = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
                     while (other.icon === sym.icon) {
@@ -2031,12 +2244,12 @@
                 let mult = 0;
                 let winName = "";
                 if (res[0].icon === res[1].icon && res[1].icon === res[2].icon) {
-                    mult = res[0].mult3;
+                    mult = round2(jit(res[0].mult3, 0.2));
                     winName = `三连${res[0].name} (${mult}x)`;
                     boxEls.forEach(b => b.classList.add("win-glow"));
                 } else if (res[0].icon === res[1].icon || res[1].icon === res[2].icon || res[0].icon === res[2].icon) {
                     const pairSym = res[0].icon === res[1].icon ? res[0] : (res[1].icon === res[2].icon ? res[1] : res[0]);
-                    mult = pairSym.mult2;
+                    mult = round2(Math.max(1.01, jit(pairSym.mult2, 0.2)));
                     winName = `两连${pairSym.name} (${mult}x)`;
                     boxEls.forEach(b => b.classList.add("win-glow"));
                 }
@@ -2148,12 +2361,14 @@
                 statusEl.textContent = "🎡 轮盘高速飞转中... 锁定高倍大奖！";
                 statusEl.style.color = "#fbbf24";
 
-                const totalW = WHEEL_ITEMS.reduce((s, x) => s + x.weight, 0);
+                // 每局随机化各扇区权重（等同胜率浮动）
+                const wts = WHEEL_ITEMS.map(it => it.weight * rnd(0.55, 1.6));
+                const totalW = wts.reduce((sum, x) => sum + x, 0);
                 let rand = Math.random() * totalW;
                 let winIdx = 1;
                 for (let i = 0; i < WHEEL_ITEMS.length; i++) {
-                    if (rand < WHEEL_ITEMS[i].weight) { winIdx = i; break; }
-                    rand -= WHEEL_ITEMS[i].weight;
+                    if (rand < wts[i]) { winIdx = i; break; }
+                    rand -= wts[i];
                 }
 
                 const arc = (2 * Math.PI) / WHEEL_ITEMS.length;
@@ -2190,22 +2405,23 @@
                         wheelAngle = endAngle % (2 * Math.PI);
                         drawWheelCanvas();
                         const hit = WHEEL_ITEMS[winIdx];
-                        const payout = Math.round(bet * hit.mult);
+                        const effMult = hit.mult > 0 ? round2(jit(hit.mult, 0.15)) : 0;
+                        const payout = Math.round(bet * effMult);
                         const net = payout - bet;
 
                         if (payout > 0) {
                             state.balance += payout;
                             state.totalWins += 1;
                             state.netProfit += net;
-                            statusEl.textContent = `🎉 指针命中 [${hit.label}]！赢得 ${payout.toLocaleString()} 虚拟币！`;
+                            statusEl.textContent = `🎉 指针命中 [${hit.label}] → 本局实际 ${effMult}x，赢得 ${payout.toLocaleString()} 虚拟币！`;
                             statusEl.style.color = "#34d399";
                             playWinSound(hit.mult >= 5);
                             spawnFloatScore(`+${payout.toLocaleString()} 🪙`, document.getElementById("wheelCanvas"));
-                            addHistory("win", `🎡 大转盘 ${hit.label}`, net, `投入 ${bet} 返还 ${payout}`);
+                            addHistory("win", `🎡 大转盘 ${effMult}x`, net, `${hit.label} · 投入 ${bet} 返还 ${payout}`);
                             setTicker(`🎡 幸运大转盘命中 [${hit.label}]，赢得 ${payout.toLocaleString()} 虚拟币！`, "#34d399");
                         } else {
                             state.netProfit -= bet;
-                            statusEl.textContent = `😅 命中 [谢谢参与]，再来一局 75% 概率翻盘！`;
+                            statusEl.textContent = `😅 命中 [谢谢参与]，下一局扇区权重会重新随机！`;
                             statusEl.style.color = "#fb7185";
                             addHistory("loss", `🎡 大转盘未中`, -bet, `投入 ${bet}`);
                         }
@@ -2301,6 +2517,8 @@
                 isHorseRacing = true;
                 const bet = horseBet;
                 const chosen = HORSES.find(h => h.id === selectedHorseId);
+                const raceOdds = round2(jit(chosen.odds, 0.25));
+                const speedJitter = HORSES.map(() => rnd(0.9, 1.1));
                 state.balance -= bet;
                 state.totalSpins += 1;
                 updateAllUI();
@@ -2317,8 +2535,8 @@
 
                     HORSES.forEach((h, i) => {
                         const isPick = h.id === chosen.id;
-                        const nitro = Math.random() < (isPick ? 0.25 : 0.16);
-                        const step = (Math.random() * 1.7 + 0.5) * h.speed * (nitro ? 1.75 : 1) + (isPick ? 0.15 : 0);
+                        const nitro = Math.random() < (isPick ? rnd(0.16, 0.34) : rnd(0.10, 0.22));
+                        const step = (Math.random() * 1.7 + 0.5) * h.speed * speedJitter[i] * (nitro ? 1.75 : 1) + (isPick ? 0.15 : 0);
                         pos[i] = Math.min(100, pos[i] + step);
 
                         const nitroEl = document.getElementById(`horseNitro_${i}`);
@@ -2348,16 +2566,16 @@
                         const winHorse = HORSES[leader];
 
                         if (winHorse.id === chosen.id) {
-                            const payout = Math.round(bet * chosen.odds);
+                            const payout = Math.round(bet * raceOdds);
                             const net = payout - bet;
                             state.balance += payout;
                             state.totalWins += 1;
                             state.netProfit += net;
-                            statusEl.textContent = `🏆 【${winHorse.name}】率先冲线！您赢得 ${payout.toLocaleString()} 虚拟币！`;
+                            statusEl.textContent = `🏆 【${winHorse.name}】率先冲线！本局赔率 ${raceOdds}x，赢得 ${payout.toLocaleString()} 虚拟币！`;
                             statusEl.style.color = "#34d399";
                             playWinSound(true);
                             spawnFloatScore(`+${payout.toLocaleString()} 🪙`, document.getElementById("horseTracksContainer"));
-                            addHistory("win", `🐎 赛马夺冠 ${winHorse.odds}x`, net, `押注 ${winHorse.name} · 返还 ${payout}`);
+                            addHistory("win", `🐎 赛马夺冠 ${raceOdds}x`, net, `押注 ${winHorse.name} · 返还 ${payout}`);
                             setTicker(`🏆 恭喜！【${winHorse.name}】夺冠，赢得 ${payout.toLocaleString()} 虚拟币！`, "#34d399");
                         } else {
                             state.netProfit -= bet;
@@ -2535,7 +2753,8 @@
                     if (b.y >= slotY) {
                         let idx = Math.floor((b.x - startX) / colGap);
                         idx = Math.max(0, Math.min(PLINKO_SLOTS.length - 1, idx));
-                        const mult = PLINKO_SLOTS[idx];
+                        const baseMult = PLINKO_SLOTS[idx];
+                        const mult = Math.max(1, Math.round(jit(baseMult, 0.25) * 10) / 10);
                         const payout = Math.round(b.bet * mult);
                         const net = payout - b.bet;
 
@@ -2564,12 +2783,249 @@
 
                 requestAnimationFrame(loopPlinko);
             }
+            /* ================= 启动界面 / 双模式 ================= */
+            function updateModeBadge() {
+                const el = document.getElementById("modeBadge");
+                if (!el) return;
+                if (state.mode === "survival") {
+                    el.textContent = "💀 生存模式";
+                    el.style.background = "rgba(251,113,133,0.16)";
+                    el.style.color = "#fb7185";
+                } else {
+                    el.textContent = "🎲 自由模式";
+                    el.style.background = "rgba(52,211,153,0.16)";
+                    el.style.color = "#34d399";
+                }
+            }
+
+            function openStartScreen(over) {
+                const overlay = document.getElementById("startOverlay");
+                if (!overlay) return;
+                overlay.classList.remove("hidden");
+                document.getElementById("startMain").classList.toggle("hidden", !!over);
+                document.getElementById("startGameOver").classList.toggle("hidden", !over);
+                if (over) {
+                    const rounds = state.totalSpins;
+                    const rate = rounds > 0 ? Math.round((state.totalWins / rounds) * 100) : 0;
+                    const net = Math.floor(state.netProfit);
+                    document.getElementById("gameOverStats").innerHTML =
+                        `<div>存活局数 <strong style="color:#f8fafc;">${rounds}</strong></div>
+                         <div>胜率 <strong style="color:#34d399;">${rate}%</strong></div>
+                         <div>净盈亏 <strong style="color:${net >= 0 ? "#34d399" : "#fb7185"};">${net >= 0 ? "+" : ""}${net.toLocaleString()}</strong></div>`;
+                }
+            }
+
+            function startGame(mode) {
+                state = {
+                    mode: mode === "survival" ? "survival" : "free",
+                    balance: INITIAL_BALANCE,
+                    debt: 0,
+                    totalSpins: 0,
+                    totalWins: 0,
+                    netProfit: 0,
+                    lentContracts: [],
+                    history: [],
+                    survivalEnded: false
+                };
+                minesActive = false;
+                minesOpened = [];
+                minesSafeCount = 0;
+                minesMineIdx = [];
+                setSlotBet(10);
+                setWheelBet(10);
+                setHorseBet(10);
+                setPlinkoBet(10);
+                setMinesBet(10);
+                document.getElementById("reel1").textContent = "💎";
+                document.getElementById("reel2").textContent = "👑";
+                document.getElementById("reel3").textContent = "💎";
+                document.getElementById("slotStatusText").textContent = "新局开始！初始 500 虚拟币已到账";
+                document.getElementById("wheelStatusText").textContent = "新局开始！每局扇区权重随机";
+                document.getElementById("horseStatusText").textContent = "新局开始！请选择冠军赛马";
+                document.getElementById("plinkoStatusText").textContent = "新局开始！落槽倍数每球随机浮动";
+                document.getElementById("minesStatusText").textContent = "下注后点「开始布雷」，然后逐格点开。";
+                document.getElementById("minesStatusText").style.color = "#94a3b8";
+                document.getElementById("minesMultLabel").textContent = "当前 1.00x";
+                document.getElementById("minesStartBtn").disabled = false;
+                document.getElementById("minesCashBtn").disabled = true;
+                document.getElementById("minesCashBtn").textContent = "💰 收手兑现 (1.00x)";
+                renderMinesGrid(false, -1);
+                addHistory("reset", state.mode === "survival" ? "💀 进入生存模式" : "🎲 进入自由模式", 0,
+                    state.mode === "survival" ? "初始 500 币 · 贷款额度 = 余额的 10%" : "初始 500 币 · 自由借贷");
+                document.getElementById("startOverlay").classList.add("hidden");
+                setTicker(state.mode === "survival"
+                    ? "生存模式开始：初始 500 币，贷款额度 = 当前余额的 10%，余额归零即结束！"
+                    : "自由模式开始：初始 500 币，每局胜率与赔率随机浮动，尽情玩乐！",
+                    state.mode === "survival" ? "#fb7185" : "#34d399");
+                saveState();
+                updateAllUI();
+            }
+
+            /* ================= 踩地雷 ================= */
+            const MINES_CELLS = 25;
+            const MINES_COUNT = 3;
+
+            let minesBet = 10;
+            let minesActive = false;
+            let minesMineIdx = [];
+            let minesOpened = [];
+            let minesSafeCount = 0;
+
+            // 倍数阶梯：1.5 → 1.8 → 2.1 ……（每格 +0.3，超过 3.6x 后每格 +0.03）
+            function minesMultiplier(n) {
+                if (n <= 0) return 1;
+                let m = 1.2;
+                for (let i = 1; i <= n; i++) m += (i <= 8 ? 0.3 : 0.03);
+                return round2(m);
+            }
+
+            function setMinesBet(val) {
+                if (minesActive) return;
+                minesBet = val;
+                document.getElementById("minesBetLabel").textContent = val.toLocaleString();
+                document.querySelectorAll("#minesBetGroup .chip-btn[data-bet]").forEach(b => {
+                    b.classList.toggle("active", Number(b.dataset.bet) === val);
+                });
+            }
+
+            function renderMinesGrid(revealAll, boomIdx) {
+                const grid = document.getElementById("minesGrid");
+                if (!grid) return;
+                grid.innerHTML = "";
+                for (let i = 0; i < MINES_CELLS; i++) {
+                    const cell = document.createElement("button");
+                    cell.type = "button";
+                    cell.className = "mine-cell";
+                    const opened = minesOpened.indexOf(i) >= 0;
+                    const isMine = minesMineIdx.indexOf(i) >= 0;
+                    if (opened && !isMine) {
+                        cell.classList.add("revealed");
+                        cell.textContent = "💎";
+                    } else if (revealAll && isMine) {
+                        cell.classList.add(i === boomIdx ? "boom" : "dim");
+                        cell.textContent = "🧨";
+                    }
+                    if (minesActive && !opened && !revealAll) {
+                        cell.onclick = () => openMineCell(i);
+                    }
+                    grid.appendChild(cell);
+                }
+            }
+
+            function updateMinesPanel() {
+                const mult = minesMultiplier(minesSafeCount);
+                document.getElementById("minesMultLabel").textContent = `当前 ${mult.toFixed(2)}x`;
+                const cashBtn = document.getElementById("minesCashBtn");
+                if (minesActive && minesSafeCount > 0) {
+                    cashBtn.disabled = false;
+                    cashBtn.textContent = `💰 收手兑现 (${mult.toFixed(2)}x · ${Math.round(minesBet * mult).toLocaleString()} 币)`;
+                } else {
+                    cashBtn.disabled = true;
+                    cashBtn.textContent = "💰 收手兑现 (1.00x)";
+                }
+            }
+
+            function startMines() {
+                if (minesActive) {
+                    setTicker("本轮还没结算，请继续开格或点「收手兑现」。", "#fbbf24");
+                    return;
+                }
+                if (minesBet <= 0 || state.balance < minesBet) {
+                    setTicker("虚拟积分不足！先去玩别的赢币，或到银行贷款。", "#fb7185");
+                    return;
+                }
+                state.balance -= minesBet;
+                state.totalSpins += 1;
+
+                minesActive = true;
+                minesOpened = [];
+                minesSafeCount = 0;
+                minesMineIdx = [];
+                const pool = [];
+                for (let i = 0; i < MINES_CELLS; i++) pool.push(i);
+                for (let k = 0; k < MINES_COUNT; k++) {
+                    const pick = Math.floor(Math.random() * pool.length);
+                    minesMineIdx.push(pool.splice(pick, 1)[0]);
+                }
+
+                document.getElementById("minesStartBtn").disabled = true;
+                document.getElementById("minesStatusText").textContent = `🧨 已随机埋下 ${MINES_COUNT} 颗地雷，点开任意格子开始。`;
+                document.getElementById("minesStatusText").style.color = "#fbbf24";
+                updateMinesPanel();
+                renderMinesGrid(false, -1);
+                playTone(420, "triangle", 0.1, 0.05);
+                saveState();
+                updateAllUI();
+            }
+
+            function cashOutMines(auto) {
+                if (!minesActive || minesSafeCount <= 0) return;
+                const mult = minesMultiplier(minesSafeCount);
+                const payout = Math.round(minesBet * mult);
+                const net = payout - minesBet;
+                state.balance += payout;
+                state.totalWins += 1;
+                state.netProfit += net;
+                minesActive = false;
+
+                playWinSound(mult >= 3);
+                spawnFloatScore(`+${payout.toLocaleString()} 🪙 (${mult.toFixed(2)}x)`, document.getElementById("minesGrid"));
+                addHistory("win", `🧨 踩地雷 ${mult.toFixed(2)}x`, net, `开 ${minesSafeCount} 格 · 投入 ${minesBet} 返还 ${payout}`);
+                setTicker(`${auto ? "全盘扫空自动结算" : "成功收手"}：踩地雷 ${mult.toFixed(2)}x，兑现 ${payout.toLocaleString()} 币。`, "#34d399");
+                document.getElementById("minesStatusText").textContent = `${auto ? "🎉 安全格全开，自动结算！" : "💰 已收手兑现！"} ${mult.toFixed(2)}x → ${payout.toLocaleString()} 币`;
+                document.getElementById("minesStatusText").style.color = "#34d399";
+                renderMinesGrid(true, -1);
+                document.getElementById("minesStartBtn").disabled = false;
+                updateMinesPanel();
+                if (minesBet > state.balance) setMinesBet(state.balance > 0 ? Math.min(10, Math.floor(state.balance)) : 10);
+                accelerateContracts(5);
+                saveState();
+                updateAllUI();
+            }
+
+            function openMineCell(i) {
+                if (!minesActive || minesOpened.indexOf(i) >= 0) return;
+                if (minesMineIdx.indexOf(i) >= 0) {
+                    minesActive = false;
+                    minesOpened.push(i);
+                    playTone(150, "sawtooth", 0.32, 0.09);
+                    renderMinesGrid(true, i);
+                    state.netProfit -= minesBet;
+                    document.getElementById("minesStatusText").textContent = `💥 踩雷！${MINES_COUNT} 颗雷随机分布，本金 ${minesBet.toLocaleString()} 币全损。`;
+                    document.getElementById("minesStatusText").style.color = "#fb7185";
+                    addHistory("loss", "🧨 踩地雷阵亡", -minesBet, `第 ${minesOpened.length} 格踩雷 · 投入 ${minesBet}`);
+                    setTicker(`🧨 踩到地雷，损失 ${minesBet.toLocaleString()} 币！`, "#fb7185");
+                    document.getElementById("minesStartBtn").disabled = false;
+                    updateMinesPanel();
+                    if (minesBet > state.balance) setMinesBet(state.balance > 0 ? Math.min(10, Math.floor(state.balance)) : 10);
+                    accelerateContracts(5);
+                    saveState();
+                    updateAllUI();
+                    return;
+                }
+
+                minesOpened.push(i);
+                minesSafeCount += 1;
+                playTone(540 + minesSafeCount * 40, "sine", 0.06, 0.05);
+                const mult = minesMultiplier(minesSafeCount);
+                document.getElementById("minesStatusText").textContent = `✅ 第 ${minesSafeCount} 格安全！倍数升至 ${mult.toFixed(2)}x，可继续开格或收手。`;
+                document.getElementById("minesStatusText").style.color = "#34d399";
+                updateMinesPanel();
+                renderMinesGrid(false, -1);
+                if (minesSafeCount >= MINES_CELLS - MINES_COUNT) {
+                    cashOutMines(true);
+                    return;
+                }
+                saveState();
+                updateAllUI();
+            }
+
             function bindAllEvents() {
                 document.querySelectorAll(".tab-btn").forEach(btn => {
                     btn.onclick = () => {
                         const target = btn.dataset.tab;
                         document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-                        ["slot", "wheel", "horse", "plinko"].forEach(name => {
+                        ["slot", "wheel", "horse", "plinko", "mines"].forEach(name => {
                             const panel = document.getElementById("panel-" + name);
                             if (panel) panel.classList.toggle("hidden", name !== target);
                         });
@@ -2669,6 +3125,29 @@
                 });
                 document.getElementById("drop1BallBtn").onclick = () => dropBalls(1);
                 document.getElementById("drop5BallsBtn").onclick = () => dropBalls(5);
+
+                document.querySelectorAll("#minesBetGroup .chip-btn[data-bet]").forEach(btn => {
+                    btn.onclick = () => setMinesBet(Number(btn.dataset.bet));
+                });
+                document.getElementById("minesAllInBtn").onclick = () => {
+                    if (minesActive) return;
+                    if (state.balance <= 0) { setTicker("余额为 0，请先借款或重置！", "#fb7185"); return; }
+                    setMinesBet(Math.floor(state.balance));
+                    document.getElementById("minesBetLabel").textContent = `${Math.floor(state.balance).toLocaleString()} (梭哈)`;
+                };
+                document.getElementById("minesStartBtn").onclick = startMines;
+                document.getElementById("minesCashBtn").onclick = () => cashOutMines(false);
+
+                document.getElementById("openModeBtn").onclick = () => {
+                    playTone(520, "sine", 0.06, 0.05);
+                    openStartScreen(false);
+                };
+                document.querySelectorAll("[data-mode]").forEach(card => {
+                    card.onclick = () => {
+                        playTone(660, "sine", 0.1, 0.06);
+                        startGame(card.dataset.mode);
+                    };
+                });
             }
 
             loadState();
@@ -2676,7 +3155,17 @@
             drawWheelCanvas();
             renderHorseUI();
             initPlinko();
+            renderMinesGrid(false, -1);
             updateAllUI();
+            if (!state.mode) {
+                state.balance = INITIAL_BALANCE;
+                state.debt = 0;
+                updateAllUI();
+                openStartScreen(false);
+            } else {
+                document.getElementById("startOverlay").classList.add("hidden");
+                updateModeBadge();
+            }
         })();
     </script>
 </body>
