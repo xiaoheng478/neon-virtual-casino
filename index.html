@@ -1706,7 +1706,7 @@
             <div class="modal-head">
                 <div>
                     <h3 style="font-size:18px; font-weight:900; color:#22d3ee;">🤝 放贷收息中心 · 利息 50%~90%</h3>
-                    <p style="font-size:11px; color:#94a3b8; margin-top:2px;">五档利息顺次递增：<strong style="color:#34d399;">50% → 60% → 70% → 80% → 90%</strong>，利息越高回款周期越长（每玩 1 局游戏自动加速 5 秒！）</p>
+                    <p style="font-size:11px; color:#94a3b8; margin-top:2px;">五档利息顺次递增：<strong style="color:#34d399;">50% → 60% → 70% → 80% → 90%</strong>，利息越高回款周期越长：50%→10秒、60%→20秒、70%→30秒、80%→40秒、90%→50秒（每玩 1 局游戏自动加速 5 秒！）</p>
                 </div>
                 <button class="modal-close" data-close="lendModal">&times;</button>
             </div>
@@ -2183,11 +2183,11 @@
             }
             // 利息 50% → 90% 顺次递增，利息越高回款周期越长、守约率越低
             const BORROWERS = [
-                { id: "b1", name: "隔壁包厢王老板", avatar: "👔", tag: "稳健短贷", sec: 40,  interest: 0.5, rate: 0.95, desc: "最快回款" },
-                { id: "b2", name: "急需翻本富二代", avatar: "🕶️", tag: "急速周转", sec: 55,  interest: 0.6, rate: 0.92, desc: "中短期周转" },
-                { id: "b3", name: "红眼赌客阿强",   avatar: "😤", tag: "常见赌客", sec: 75,  interest: 0.7, rate: 0.88, desc: "标准周期" },
-                { id: "b4", name: "神秘梭哈狂人",   avatar: "🎭", tag: "刺激大额", sec: 105, interest: 0.8, rate: 0.84, desc: "长周期高利" },
-                { id: "b5", name: "欠债的老赌棍",   avatar: "🕰️", tag: "极限长贷", sec: 150, interest: 0.9, rate: 0.80, desc: "周期最长 · 利息最高" }
+                { id: "b1", name: "隔壁包厢王老板", avatar: "👔", tag: "稳健短贷", sec: 10, interest: 0.5, rate: 0.95, desc: "10秒最快回款" },
+                { id: "b2", name: "急需翻本富二代", avatar: "🕶️", tag: "急速周转", sec: 20, interest: 0.6, rate: 0.92, desc: "20秒短期周转" },
+                { id: "b3", name: "红眼赌客阿强",   avatar: "😤", tag: "常见赌客", sec: 30, interest: 0.7, rate: 0.88, desc: "30秒标准周期" },
+                { id: "b4", name: "神秘梭哈狂人",   avatar: "🎭", tag: "刺激大额", sec: 40, interest: 0.8, rate: 0.84, desc: "40秒长周期高利" },
+                { id: "b5", name: "欠债的老赌棍",   avatar: "🕰️", tag: "极限长贷", sec: 50, interest: 0.9, rate: 0.80, desc: "50秒周期最长 · 利息最高" }
             ];
             let selectedBorrowerId = "b1";
 
