@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>珩の虚拟娱乐城 · 维护中</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #070b14; color: #e2e8f0;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .wrap { max-width: 420px; margin: 0 auto; padding: 64px 24px; text-align: center; }
+  .logo { width: 72px; height: 72px; margin: 0 auto 24px; border-radius: 18px;
+    background: linear-gradient(135deg, #fbbf24, #ea580c, #e11d48);
+    display: flex; align-items: center; justify-content: center; font-size: 36px; }
+  h1 { font-size: 22px; margin: 0 0 12px; letter-spacing: 1px; }
+  p { font-size: 14px; line-height: 1.9; color: #94a3b8; margin: 0 0 10px; }
+  .tag { display: inline-block; margin-top: 18px; padding: 6px 14px; border-radius: 999px;
+    background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #fbbf24; font-size: 12px; font-weight: 800; }
+  .note { margin-top: 30px; font-size: 12px; color: #64748b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">🎰</div>
+  <h1>珩の虚拟娱乐城</h1>
+  <p>本站正在进行系统升级与后台改造，暂时停止开放。</p>
+  <p>期间数据会完整保留，重新开放后可继续游玩。</p>
+  <span class="tag">🔧 维护中 · 暂停访问</div>
+</div>
+<div class="wrap note">
+  纯虚拟积分娱乐模拟 · 无任何现实价值，请远离真实赌博
+</div>
+<script>
+  // 强制清理旧版离线缓存，避免继续从缓存打开游戏
+  (async () => {
+    try {
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch (e) {}
+  })();
+</script>
+</body>
+</html>
