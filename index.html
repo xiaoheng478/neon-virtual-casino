@@ -1110,6 +1110,38 @@
             font-size: 13px; font-weight: 900; color: #06283d;
             background: linear-gradient(135deg, #38bdf8, #22d3ee);
         }
+
+        /* ===== 💼 商业帝国（投资模组） ===== */
+        .biz-entry-btn {
+            width: 100%; margin-top: 12px; padding: 14px 12px; cursor: pointer;
+            border-radius: 14px; border: 1px solid rgba(251,191,36,0.5);
+            background: linear-gradient(135deg, rgba(251,191,36,0.16), rgba(245,158,11,0.05));
+            color: #fde68a; font-size: 14.5px; font-weight: 900; letter-spacing: .5px;
+            transition: transform .15s, box-shadow .15s;
+        }
+        .biz-entry-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(251,191,36,0.18); }
+        .biz-entry-btn:active { transform: scale(.99); }
+        #bizModal { z-index: 9500; }
+        #bizModal .modal-box { padding: 0; overflow: hidden; max-width: 480px; display: flex; flex-direction: column; max-height: 88vh; }
+        .biz-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #1e293b; flex: 0 0 auto; }
+        .biz-scroll { overflow-y: auto; padding: 12px 14px; flex: 1 1 auto; min-height: 0; }
+        .biz-sum { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+        .biz-sum > div { background: #070b14; border: 1px solid #1e293b; border-radius: 10px; padding: 7px 8px; font-size: 10.5px; color: #94a3b8; }
+        .biz-sum b { display: block; font-size: 14px; color: #e2e8f0; margin-top: 2px; font-variant-numeric: tabular-nums; }
+        .biz-item { background: #0b1220; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+        .biz-item.owned { border-color: #2f6b52; }
+        .biz-l1 { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .biz-ico { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; background: #070b14; border: 1px solid #1e293b; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+        .biz-nm { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 800; }
+        .biz-own { font-size: 10.5px; color: #34d399; margin-left: 4px; }
+        .biz-l2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+        .biz-meta { font-size: 10.5px; color: #94a3b8; line-height: 1.7; min-width: 0; }
+        .biz-meta b { color: #e2e8f0; }
+        .biz-buy { flex: 0 0 auto; border: none; border-radius: 9px; padding: 9px 12px; font-size: 12px; font-weight: 900; cursor: pointer;
+                   background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1a1206; white-space: nowrap; }
+        .biz-buy.off { background: #1e293b; color: #64748b; }
+        .biz-log { margin-top: 4px; border-top: 1px solid #1e293b; padding-top: 8px; font-size: 11px; color: #94a3b8; line-height: 1.7; max-height: 118px; overflow-y: auto; }
+        .biz-foot { padding: 10px 14px 14px; border-top: 1px solid #1e293b; display: flex; gap: 8px; flex: 0 0 auto; }
         .start-note { margin-top: 16px; font-size: 11.5px; color: #64748b; text-align: center; line-height: 1.8; }
         .gameover-stats {
             margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
@@ -1295,6 +1327,9 @@
                     </button>
                     <button id="openLoanBtn" class="btn-pill btn-bank-main">
                         <span>🏦 向银行贷款</span>
+                    </button>
+                    <button id="openBizBtn" class="btn-pill" style="background:linear-gradient(135deg,#fbbf24,#f59e0b); color:#1a1206; font-weight:900;">
+                        <span>💼 商业帝国</span>
                     </button>
                     <button id="openResetBtn" class="btn-pill btn-reset-main">
                         <span>🔄 重置初始化</span>
@@ -1628,10 +1663,14 @@
                         </ul>
                     </div>
                 </div>
+                <button id="bizEntryBtn" class="biz-entry-btn">💼 投资做生意 · 商业帝国</button>
                 <div class="start-note">
                     🧨 踩地雷（六步生死路）：6 格路上随机埋 1 颗雷，只能一路往前走。
                     <br>每安全过一格倍数往上跳：1.15x → 1.45x → 1.9x → 2.85x → 5.6x，随时可收手兑现。
                     <br>💀 生存模式：每天 5 分钟，第 1 天目标 2,000 币，达标后目标按昨日余额 × 5.5 递增。
+                    <br>💼 <strong style="color:#fde68a;">投资做生意</strong>：用余额开店，每家店每天按区间产出收益，<strong>跟着「⏭ 下一天」自动结算</strong>，收益直接打进余额。
+                    <br>同一产业可重复投资（开分店），每家独立结算；差评、设备故障、检查罚款、员工罢工都会吃掉当天收益，产业投入会占用现金，不算进当日目标。
+                    <br>自由模式没有「下一天」，在商业面板里点「经营一天」手动结算。
                     <br><span style="color:#94a3b8;">选择任意模式都会重新开局：余额回到 500 币、负债清零。</span>
                 </div>
             </div>
@@ -1652,6 +1691,17 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div id="bizModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="biz-head">
+                <div style="font-size:16px; font-weight:900; color:#fbbf24;">💼 商业帝国 · 投资做生意</div>
+                <button class="modal-close" data-close="bizModal">&times;</button>
+            </div>
+            <div class="biz-scroll" id="bizScroll"></div>
+            <div class="biz-foot" id="bizFoot"></div>
         </div>
     </div>
 
@@ -1817,7 +1867,7 @@
             <div style="font-size:40px; margin-bottom:8px;">🔄</div>
             <h3 style="font-size:18px; font-weight:900; margin-bottom:8px;">确认重置初始化？</h3>
             <p style="font-size:13px; color:#94a3b8; margin-bottom:18px;">
-                确定后将把您的<strong>虚拟余额恢复为 500 币</strong>，清空所有<strong>银行负债、放贷合同与历史资金流水</strong>。
+                确定后将把您的<strong>虚拟余额恢复为 500 币</strong>，清空所有<strong>银行负债、放贷合同、名下产业与历史资金流水</strong>。
             </p>
             <div style="display:flex; gap:10px;">
                 <button class="btn-pill btn-reset-main" data-close="resetModal" style="flex:1;">取消</button>
@@ -1883,7 +1933,8 @@
                 dayStartBalance: INITIAL_BALANCE,
                 dayDeadline: 0,
                 dayRemainMs: 0,
-                freeWinRate: 0
+                freeWinRate: 0,
+                biz: { day: 1, units: [], history: [], log: [] }
             };
 
             try { Object.defineProperty(window, "state", { get: function () { return state; } }); } catch (e) {} // 供匿名上报模块读取模式与余额（只读取值，不参与游戏逻辑）
@@ -1904,6 +1955,11 @@
                             if (!Array.isArray(state.lentContracts)) state.lentContracts = [];
                             if (!Array.isArray(state.history)) state.history = [];
                             if (typeof state.freeWinRate !== "number") state.freeWinRate = 0;
+                            if (!state.biz || typeof state.biz !== "object") state.biz = { day: 1, units: [], history: [], log: [] };
+                            if (!Array.isArray(state.biz.units)) state.biz.units = [];
+                            if (!Array.isArray(state.biz.history)) state.biz.history = [];
+                            if (!Array.isArray(state.biz.log)) state.biz.log = [];
+                            if (typeof state.biz.day !== "number") state.biz.day = 1;
                         }
                     }
                 } catch (e) {}
@@ -3421,12 +3477,206 @@
                 updateAllUI();
             }
 
+            /* ================= 💼 商业帝国（投资模组） ================= */
+            const BIZ_LIST = [
+                { id: "store",   icon: "🏪", name: "楼下便利店",   cost: 300,    base: [10, 26],     risk: 0.10, desc: "现金流最稳，适合起步" },
+                { id: "tea",     icon: "🧋", name: "街角奶茶店",   cost: 800,    base: [25, 70],     risk: 0.18, desc: "学生党口粮，波动不小" },
+                { id: "net",     icon: "🖥️", name: "网咖",         cost: 2000,   base: [60, 170],    risk: 0.26, desc: "周末爆满，检查要停业" },
+                { id: "esports", icon: "🎮", name: "电竞馆",       cost: 6000,   base: [170, 460],   risk: 0.34, desc: "办赛能翻倍，设备很烧钱" },
+                { id: "hotel",   icon: "🏨", name: "小型连锁酒店", cost: 20000,  base: [520, 1500],  risk: 0.30, desc: "旺季很猛，差评影响久" },
+                { id: "corp",    icon: "🏛️", name: "上市公司",     cost: 100000, base: [3000, 9000], risk: 0.22, desc: "真正的印钞机，也容易出幺蛾子" }
+            ];
+            const BIZ_EVENTS = [
+                { w: 30, type: "good", text: "排队爆满，营业额翻倍", mul: 0.9 },
+                { w: 18, type: "good", text: "老客带新客，多赚一笔", mul: 0.5 },
+                { w: 20, type: "bad",  text: "差评刷屏，客流掉了",   mul: -0.5 },
+                { w: 14, type: "bad",  text: "设备故障，维修花钱",   mul: -0.7 },
+                { w: 10, type: "bad",  text: "卫生检查被罚",         fine: 0.04 },
+                { w: 6,  type: "bad",  text: "员工集体请假，停业",   stop: 1 },
+                { w: 2,  type: "good", text: "被媒体推荐，直接爆火", mul: 1.4 }
+            ];
+
+            function bizData() {
+                if (!state.biz || typeof state.biz !== "object") state.biz = { day: 1, units: [], history: [], log: [] };
+                if (!Array.isArray(state.biz.units)) state.biz.units = [];
+                if (!Array.isArray(state.biz.history)) state.biz.history = [];
+                if (!Array.isArray(state.biz.log)) state.biz.log = [];
+                if (typeof state.biz.day !== "number") state.biz.day = 1;
+                return state.biz;
+            }
+            function bizUnitsOf(id) { return bizData().units.filter(function (u) { return u.id === id; }).length; }
+            function bizValue() {
+                const units = bizData().units;
+                let v = 0;
+                for (let i = 0; i < units.length; i++) v += (units[i].cost || 0);
+                return v;
+            }
+            function bizDailyEst() {
+                const units = bizData().units;
+                let v = 0;
+                for (let i = 0; i < units.length; i++) {
+                    const b = BIZ_LIST.find(function (x) { return x.id === units[i].id; });
+                    if (b) v += (b.base[0] + b.base[1]) / 2;
+                }
+                return Math.round(v);
+            }
+            function bizLog(text, color) {
+                const d = bizData();
+                d.log.unshift({ t: text, c: color || "#94a3b8" });
+                if (d.log.length > 40) d.log.pop();
+            }
+            function bizRiskLabel(r) { return r < 0.16 ? "低" : (r < 0.3 ? "中" : "高"); }
+            function bizPickEvent() {
+                let total = 0;
+                BIZ_EVENTS.forEach(function (e) { total += e.w; });
+                let r = Math.random() * total;
+                for (let i = 0; i < BIZ_EVENTS.length; i++) {
+                    r -= BIZ_EVENTS[i].w;
+                    if (r <= 0) return BIZ_EVENTS[i];
+                }
+                return BIZ_EVENTS[0];
+            }
+
+            function bizInvest(id) {
+                const b = BIZ_LIST.find(function (x) { return x.id === id; });
+                if (!b) return false;
+                const ov = document.getElementById("startOverlay");
+                if (ov && !ov.classList.contains("hidden")) {
+                    setTicker("💼 先在下面选一个模式开局，才能拿本金去投资。", "#fbbf24");
+                    return false;
+                }
+                if (state.balance < b.cost) {
+                    setTicker("💼 现金不够：" + b.name + " 要 " + b.cost.toLocaleString() + " 币。", "#fb7185");
+                    return false;
+                }
+                state.balance -= b.cost;
+                bizData().units.push({ uid: Math.random().toString(36).slice(2, 8), id: id, cost: b.cost });
+                addHistory("biz", "💼 投资 " + b.name, -b.cost,
+                    "日均预估 +" + Math.round((b.base[0] + b.base[1]) / 2) + " 币 · 持有 " + bizUnitsOf(id) + " 家");
+                bizLog("投资 " + b.name + " −" + b.cost.toLocaleString() + " 币", "#fbbf24");
+                saveState();
+                updateAllUI();
+                renderBizPanel();
+                setTicker("💼 已投资 " + b.name + "（第 " + bizUnitsOf(id) + " 家），每天结算产出收益。", "#34d399");
+                return true;
+            }
+
+            /* 结算一天：收益直接打进余额；silent=true 时只用日志，不弹窗不重渲染 */
+            function bizTickDay(silent) {
+                const d = bizData();
+                if (!d.units.length) {
+                    d.day += 1;
+                    d.history.push(0);
+                    if (d.history.length > 60) d.history.shift();
+                    if (!silent) {
+                        setTicker("💼 你还没有产业，先投资一家再经营。", "#fb7185");
+                        renderBizPanel();
+                    }
+                    return { lines: [], total: 0 };
+                }
+                const market = 0.9 + Math.random() * 0.2;
+                const lines = [];
+                let total = 0;
+                d.units.forEach(function (u) {
+                    const b = BIZ_LIST.find(function (x) { return x.id === u.id; });
+                    if (!b) return;
+                    let inc = (b.base[0] + Math.random() * (b.base[1] - b.base[0])) * market;
+                    let note = "";
+                    if (Math.random() < b.risk) {
+                        const e = bizPickEvent();
+                        if (e.stop) { inc = 0; note = "⚠️ " + e.text; }
+                        else if (e.fine) {
+                            const fine = Math.round(b.cost * e.fine);
+                            inc = -fine;
+                            note = "⚠️ " + e.text + "（罚 " + fine.toLocaleString() + "）";
+                        } else {
+                            inc = inc * (1 + e.mul);
+                            note = (e.mul > 0 ? "🎉 " : "⚠️ ") + e.text;
+                        }
+                    }
+                    inc = Math.round(inc);
+                    total += inc;
+                    lines.push({ name: b.name, inc: inc, note: note });
+                });
+                state.balance += total;
+                d.day += 1;
+                d.history.push(total);
+                if (d.history.length > 60) d.history.shift();
+                bizLog("第 " + (d.day - 1) + " 天结算 净 " + (total >= 0 ? "+" : "") + total.toLocaleString() + " 币",
+                    total >= 0 ? "#34d399" : "#fb7185");
+                saveState();
+                updateAllUI();
+                if (!silent) renderBizPanel();
+                return { lines: lines, total: total, market: market };
+            }
+
+            function renderBizPanel() {
+                const scroll = document.getElementById("bizScroll");
+                if (!scroll) return;
+                const d = bizData();
+                const startOv = document.getElementById("startOverlay");
+                const notStarted = !!(startOv && !startOv.classList.contains("hidden"));
+                const rows = BIZ_LIST.map(function (b) {
+                    const n = bizUnitsOf(b.id);
+                    const afford = !notStarted && state.balance >= b.cost;
+                    const avg = Math.round((b.base[0] + b.base[1]) / 2);
+                    const btnText = notStarted ? "先开局"
+                        : (afford ? "投资 " + b.cost.toLocaleString()
+                        : "还差 " + Math.max(1, b.cost - Math.floor(state.balance)).toLocaleString());
+                    return '<div class="biz-item' + (n ? " owned" : "") + '">' +
+                        '<div class="biz-l1"><div class="biz-ico">' + b.icon + '</div>' +
+                        '<div class="biz-nm">' + b.name + (n ? '<span class="biz-own">×' + n + '</span>' : '') + '</div></div>' +
+                        '<div class="biz-l2"><div class="biz-meta">投入 <b>' + b.cost.toLocaleString() + '</b> · 日均 <b style="color:#34d399">+' + avg +
+                        '</b> · 风险 ' + bizRiskLabel(b.risk) + '<br>' + b.desc + '</div>' +
+                        '<button class="biz-buy' + (afford ? "" : " off") + '" data-biz-buy="' + b.id + '">' + btnText + '</button></div></div>';
+                }).join("");
+
+                const logHtml = d.log.length
+                    ? d.log.map(function (l) { return '<div style="color:' + l.c + '">' + l.t + '</div>'; }).join("")
+                    : '<div>还没有经营记录</div>';
+
+                scroll.innerHTML =
+                    '<div class="biz-sum">' +
+                    '<div>现金<b>' + Math.floor(state.balance).toLocaleString() + '</b></div>' +
+                    '<div>产业<b>' + d.units.length + ' 家</b><span style="display:block;font-size:10px;color:#64748b;margin-top:1px;">估值 ' + bizValue().toLocaleString() + '</span></div>' +
+                    '<div>日均<b>+' + bizDailyEst().toLocaleString() + '</b></div>' +
+                    '</div>' + rows +
+                    '<div class="biz-log">' + logHtml + '</div>';
+
+                scroll.querySelectorAll("[data-biz-buy]").forEach(function (btn) {
+                    btn.onclick = function () { bizInvest(btn.dataset.bizBuy); };
+                });
+
+                const foot = document.getElementById("bizFoot");
+                if (!foot) return;
+                const ov = document.getElementById("startOverlay");
+                if (ov && !ov.classList.contains("hidden")) {
+                    foot.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;line-height:1.7;text-align:center;width:100%;">👆 先在上面选【自由模式】或【生存模式】开局，再回来买产业。</div>';
+                } else if (state.mode === "survival") {
+                    foot.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;line-height:1.7;text-align:center;width:100%;">💀 生存模式：生意跟着【⏭ 下一天】结算，达标进下一天时收益自动到账。</div>';
+                } else {
+                    foot.innerHTML = '<button id="bizTickBtn" style="flex:1;border:none;border-radius:12px;height:44px;font-size:14px;font-weight:900;cursor:pointer;background:linear-gradient(135deg,#34d399,#0d9488);color:#04120d;">经营一天 ▶</button>';
+                    const tb = document.getElementById("bizTickBtn");
+                    if (tb) tb.onclick = function () {
+                        const r = bizTickDay(false);
+                        setTicker("💼 今日经营净 " + (r.total >= 0 ? "+" : "") + r.total.toLocaleString() + " 币。",
+                            r.total >= 0 ? "#34d399" : "#fb7185");
+                    };
+                }
+            }
+
+            function openBizPanel() {
+                renderBizPanel();
+                openModal("bizModal");
+            }
+
             /* ================= 生存模式：天数 / 目标 / 5 分钟限时 ================= */
             const DAY_SECONDS = 300;
             const DAY1_TARGET = 2000;
             const TARGET_RATIO = 5.5;
 
             function netWorth() {
+                // 💼 产业投入不计入达标口径：达标只看「现金 − 负债」，投资收益已打进现金
                 return state.mode === "survival" ? (state.balance - state.debt) : state.balance;
             }
 
@@ -3480,6 +3730,11 @@
             function endSurvivalDay() {
                 if (state.mode !== "survival" || state.survivalEnded) return;
                 const target = state.dayTarget || DAY1_TARGET;
+                const bizSettled = bizTickDay(true);   // 💼 生意跟着「下一天」结算，收益先打进余额
+                if (bizSettled && bizSettled.total) {
+                    addHistory("biz", "💼 生意结算", bizSettled.total,
+                        `${bizSettled.lines.length} 家产业 · 第 ${bizData().day - 1} 天`);
+                }
                 const nw = netWorth();
                 if (nw >= target) {
                     const finishedDay = state.day || 1;
@@ -3670,6 +3925,10 @@ let brokePrompted = false;
                 document.getElementById("headerLendCard").onclick = openLendModal;
                 document.getElementById("openLoanBtn").onclick = openLoanModal;
                 document.getElementById("openResetBtn").onclick = () => openModal("resetModal");
+                const bizEntryBtn = document.getElementById("bizEntryBtn");
+                if (bizEntryBtn) bizEntryBtn.onclick = openBizPanel;
+                const openBizBtn = document.getElementById("openBizBtn");
+                if (openBizBtn) openBizBtn.onclick = openBizPanel;
                 document.getElementById("confirmResetBtn").onclick = executeResetAll;
 
                 document.getElementById("soundToggleBtn").onclick = () => {
