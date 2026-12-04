@@ -1097,6 +1097,38 @@
             .survival-hud { gap: 8px; padding: 10px; }
             .sh-item { font-size: 11.5px; }
         }
+        /* ===== 起始页三入口 + 规则小按钮 ===== */
+        .mode-stack { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+        .mode-btn {
+            display: flex; align-items: center; gap: 12px; width: 100%;
+            padding: 15px 16px; border-radius: 16px; cursor: pointer; text-align: left;
+            border: 1px solid #1e293b; background: #0f172a; color: #e2e8f0;
+            user-select: none; transition: transform .15s, border-color .15s, box-shadow .15s;
+        }
+        .mode-btn:active { transform: scale(.99); }
+        .mode-btn.free:hover { border-color: #34d399; box-shadow: 0 10px 24px rgba(52,211,153,0.16); }
+        .mode-btn.survival:hover { border-color: #fb7185; box-shadow: 0 10px 24px rgba(251,113,133,0.16); }
+        .mode-btn.biz { border-color: rgba(251,191,36,0.55); background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(245,158,11,0.04)); }
+        .mode-btn.biz:hover { border-color: #fbbf24; box-shadow: 0 10px 26px rgba(251,191,36,0.2); }
+        .mode-btn-icon { font-size: 25px; line-height: 1; }
+        .mode-btn-name { font-size: 16.5px; font-weight: 900; letter-spacing: .3px; }
+        .mode-btn-tag { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+        .mode-btn.biz .mode-btn-name { color: #fde68a; }
+        .mode-btn-arrow { margin-left: auto; color: #475569; font-size: 17px; font-weight: 900; }
+        .rules-link {
+            display: block; margin: 20px auto 0; padding: 7px 12px;
+            border: none; background: transparent; cursor: pointer;
+            color: #64748b; font-size: 11.5px; text-decoration: underline; text-underline-offset: 3px;
+        }
+        .rules-link:hover { color: #94a3b8; }
+        #rulesModal { z-index: 9600; }
+        #rulesModal .modal-box { padding: 0; overflow: hidden; max-width: 470px; display: flex; flex-direction: column; max-height: 86vh; }
+        .rules-scroll { overflow-y: auto; padding: 14px 16px 18px; flex: 1 1 auto; min-height: 0; }
+        .rules-sec { margin-bottom: 14px; background: #070b14; border: 1px solid #1e293b; border-radius: 12px; padding: 11px 12px; }
+        .rules-sec h4 { font-size: 13px; font-weight: 900; color: #e2e8f0; margin: 0 0 7px; }
+        .rules-sec ul { margin: 0; padding-left: 15px; font-size: 11.8px; color: #cbd5e1; line-height: 1.85; }
+        .rules-sec li::marker { color: #38bdf8; }
+        .rules-tip { text-align: center; font-size: 11px; color: #64748b; line-height: 1.7; }
         .resume-card {
             margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px;
             border: 1px solid rgba(56,189,248,0.45); background: rgba(56,189,248,0.10);
@@ -1638,41 +1670,33 @@
                     </div>
                     <button id="resumeGameBtn" class="resume-btn">▶️ 继续游戏</button>
                 </div>
-                <div class="mode-grid">
-                    <div class="mode-card free" data-mode="free">
-                        <div class="mode-icon">🎲</div>
-                        <div class="mode-name">自由模式</div>
-                        <p class="mode-desc">沙盒玩法：随手借贷、随时重置，只为爽快体验随机赔率街机。</p>
-                        <ul class="mode-list">
-                            <li>初始 500 币</li>
-                            <li>贷款额度不限（借多少负债就加多少）</li>
-                            <li>输光可一键重置回 500 币</li>
-                        </ul>
+                <div class="mode-stack">
+                    <div class="mode-btn free" data-mode="free">
+                        <div class="mode-btn-icon">🎲</div>
+                        <div>
+                            <div class="mode-btn-name">自由模式</div>
+                            <div class="mode-btn-tag">沙盒 · 随手借贷</div>
+                        </div>
+                        <div class="mode-btn-arrow">&#8250;</div>
                     </div>
-                    <div class="mode-card survival" data-mode="survival">
-                        <div class="mode-icon">💀</div>
-                        <div class="mode-name">生存模式</div>
-                        <p class="mode-desc">限时闯关：每天 5 分钟，必须在时限内赚到目标金额才能活到第二天。</p>
-                        <ul class="mode-list">
-                            <li>初始 500 币 · 第 1 天目标 2,000 币</li>
-                            <li>第 2 天起：目标 = 昨日净资产 × 5.5（2000 → 11000 → 60500 …）</li>
-                            <li>每天限时 5 分钟，未达标即生存结束</li>
-                            <li>达标后可点倒计时旁「⏭ 下一天」提前开启</li>
-                            <li>余额耗尽不会直接结束：可申请紧急贷款（余额的 80%，最低 100 币）</li>
-                            <li>目标按净资产（余额 − 负债）判定，欠债会拖慢达标</li>
-                        </ul>
+                    <div class="mode-btn survival" data-mode="survival">
+                        <div class="mode-btn-icon">&#128128;</div>
+                        <div>
+                            <div class="mode-btn-name">生存模式</div>
+                            <div class="mode-btn-tag">限时闯关 · 5 分钟一天</div>
+                        </div>
+                        <div class="mode-btn-arrow">&#8250;</div>
+                    </div>
+                    <div class="mode-btn biz" id="bizEntryBtn">
+                        <div class="mode-btn-icon">&#128188;</div>
+                        <div>
+                            <div class="mode-btn-name">投资做生意 · 商业帝国</div>
+                            <div class="mode-btn-tag">用当前模式的钱开店收租</div>
+                        </div>
+                        <div class="mode-btn-arrow">&#8250;</div>
                     </div>
                 </div>
-                <button id="bizEntryBtn" class="biz-entry-btn">💼 投资做生意 · 商业帝国</button>
-                <div class="start-note">
-                    🧨 踩地雷（六步生死路）：6 格路上随机埋 1 颗雷，只能一路往前走。
-                    <br>每安全过一格倍数往上跳：1.15x → 1.45x → 1.9x → 2.85x → 5.6x，随时可收手兑现。
-                    <br>💀 生存模式：每天 5 分钟，第 1 天目标 2,000 币，达标后目标按昨日余额 × 5.5 递增。
-                    <br>💼 <strong style="color:#fde68a;">投资做生意</strong>：用余额开店，每家店每天按区间产出收益，<strong>跟着「⏭ 下一天」自动结算</strong>，收益直接打进余额。
-                    <br>同一产业可重复投资（开分店），每家独立结算；差评、设备故障、检查罚款、员工罢工都会吃掉当天收益，产业投入会占用现金，不算进当日目标。
-                    <br>自由模式没有「下一天」，在商业面板里点「经营一天」手动结算。
-                    <br><span style="color:#94a3b8;">选择任意模式都会重新开局：余额回到 500 币、负债清零。</span>
-                </div>
+                <button id="rulesBtn" class="rules-link">&#128214; 游戏规则 · 点开查看</button>
             </div>
             <div id="startGameOver" class="hidden">
                 <div class="start-title" style="background:linear-gradient(90deg, #fb7185, #f59e0b); -webkit-background-clip:text; background-clip:text; color:transparent;">💀 生存结束</div>
@@ -1694,10 +1718,60 @@
         </div>
     </div>
 
+    <div id="rulesModal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h3 style="font-size:17px; font-weight:900; color:#38bdf8;">📖 游戏规则</h3>
+                <button class="modal-close" data-close="rulesModal">&times;</button>
+            </div>
+            <div class="rules-scroll">
+                <div class="rules-sec">
+                    <h4>🎲 自由模式</h4>
+                    <ul>
+                        <li>初始 500 虚拟币，没有天数限制。</li>
+                        <li>贷款额度不限：单笔可贷当前余额的 80%，按 10% 计息，借多少负债就加多少。</li>
+                        <li>借贷次数不限，输光可一键重置回 500 币。</li>
+                    </ul>
+                </div>
+                <div class="rules-sec">
+                    <h4>💀 生存模式</h4>
+                    <ul>
+                        <li>初始 500 币，第 1 天目标 2,000 币。</li>
+                        <li>每天限时 5 分钟，时限内达不到当日目标就生存结束。</li>
+                        <li>第 2 天起目标 = 昨日现金净额（现金 − 负债）× 5.5。</li>
+                        <li>达标后可点倒计时旁「⏭ 下一天」提前进入下一天。</li>
+                        <li>余额耗尽不会直接结束：可申请紧急贷款（余额的 80%，最低 100 币），每局只限一笔。</li>
+                        <li>目标按现金净额判定，欠债会拖慢达标；产业投入不参与目标判定。</li>
+                    </ul>
+                </div>
+                <div class="rules-sec">
+                    <h4>💼 投资做生意（商业帝国）</h4>
+                    <ul>
+                        <li>只能用<strong>当前模式自己的余额</strong>投资：生存模式的产业只花生存模式的钱，自由模式同理，两边各记各的账、互不影响。</li>
+                        <li>六种产业：便利店 300、奶茶店 800、网咖 2,000、电竞馆 6,000、小型连锁酒店 20,000、上市公司 100,000 币。</li>
+                        <li>每家店每天按区间产出：便利店 10~26、奶茶店 25~70、网咖 60~170、电竞馆 170~460、酒店 520~1,500、上市公司 3,000~9,000 币。</li>
+                        <li>每天有风险事件：客流爆满 +90%、老客带新 +50%、差评 −50%、设备故障 −70%、卫生罚款（投入的 4%）、员工罢工（当天停业 0 收）、被媒体推荐 +140%。</li>
+                        <li>生存模式：收益跟着「⏭ 下一天」自动结算进余额；自由模式：在商业面板点「经营一天 ▶」手动结算。</li>
+                        <li>同一产业可重复投资开分店，每家独立结算；产业投入占用现金，卖出前不退回。</li>
+                        <li>切换模式或重新开局时，产业跟着该模式一起清零。</li>
+                    </ul>
+                </div>
+                <div class="rules-sec">
+                    <h4>🧨 踩地雷（六步生死路）</h4>
+                    <ul>
+                        <li>6 格路上随机埋 1 颗雷，只能一路往前走。</li>
+                        <li>每安全过一格倍数往上跳：1.15x → 1.45x → 1.9x → 2.85x → 5.6x，随时可收手兑现。</li>
+                    </ul>
+                </div>
+                <div class="rules-tip">选择任意模式都会重新开局：余额回到 500 币，负债、产业与流水全部清零。</div>
+            </div>
+        </div>
+    </div>
+
     <div id="bizModal" class="modal-backdrop hidden">
         <div class="modal-box">
             <div class="biz-head">
-                <div style="font-size:16px; font-weight:900; color:#fbbf24;">💼 商业帝国 · 投资做生意</div>
+                <div><div style="font-size:16px; font-weight:900; color:#fbbf24;">💼 商业帝国 · 投资做生意</div><div id="bizModeTag" style="font-size:10.5px;color:#94a3b8;margin-top:2px;">—</div></div>
                 <button class="modal-close" data-close="bizModal">&times;</button>
             </div>
             <div class="biz-scroll" id="bizScroll"></div>
@@ -3613,6 +3687,12 @@
             function renderBizPanel() {
                 const scroll = document.getElementById("bizScroll");
                 if (!scroll) return;
+                const modeTag = document.getElementById("bizModeTag");
+                if (modeTag) {
+                    modeTag.textContent = state.mode === "survival"
+                        ? "💀 生存模式账本 · 只花生存模式自己的钱"
+                        : (state.mode === "free" ? "🎲 自由模式账本 · 只花自由模式自己的钱" : "尚未开局 · 请先选一个模式");
+                }
                 const d = bizData();
                 const startOv = document.getElementById("startOverlay");
                 const notStarted = !!(startOv && !startOv.classList.contains("hidden"));
@@ -3927,6 +4007,8 @@ let brokePrompted = false;
                 document.getElementById("openResetBtn").onclick = () => openModal("resetModal");
                 const bizEntryBtn = document.getElementById("bizEntryBtn");
                 if (bizEntryBtn) bizEntryBtn.onclick = openBizPanel;
+                const rulesBtn = document.getElementById("rulesBtn");
+                if (rulesBtn) rulesBtn.onclick = () => openModal("rulesModal");
                 const openBizBtn = document.getElementById("openBizBtn");
                 if (openBizBtn) openBizBtn.onclick = openBizPanel;
                 document.getElementById("confirmResetBtn").onclick = executeResetAll;
