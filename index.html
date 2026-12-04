@@ -1687,14 +1687,6 @@
                         </div>
                         <div class="mode-btn-arrow">&#8250;</div>
                     </div>
-                    <div class="mode-btn biz" id="bizEntryBtn">
-                        <div class="mode-btn-icon">&#128188;</div>
-                        <div>
-                            <div class="mode-btn-name">投资做生意 · 商业帝国</div>
-                            <div class="mode-btn-tag">用当前模式的钱开店收租</div>
-                        </div>
-                        <div class="mode-btn-arrow">&#8250;</div>
-                    </div>
                 </div>
                 <button id="rulesBtn" class="rules-link">&#128214; 游戏规则 · 点开查看</button>
             </div>
@@ -1747,6 +1739,7 @@
                 <div class="rules-sec">
                     <h4>💼 投资做生意（商业帝国）</h4>
                     <ul>
+                        <li>入口在游戏内右上角「💼 商业帝国」按钮（开局后才出现），不单独占起始页位置。</li>
                         <li>只能用<strong>当前模式自己的余额</strong>投资：生存模式的产业只花生存模式的钱，自由模式同理，两边各记各的账、互不影响。</li>
                         <li>六种产业：便利店 300、奶茶店 800、网咖 2,000、电竞馆 6,000、小型连锁酒店 20,000、上市公司 100,000 币。</li>
                         <li>每家店每天按区间产出：便利店 10~26、奶茶店 25~70、网咖 60~170、电竞馆 170~460、酒店 520~1,500、上市公司 3,000~9,000 币。</li>
@@ -3731,7 +3724,7 @@
                 if (!foot) return;
                 const ov = document.getElementById("startOverlay");
                 if (ov && !ov.classList.contains("hidden")) {
-                    foot.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;line-height:1.7;text-align:center;width:100%;">👆 先在上面选【自由模式】或【生存模式】开局，再回来买产业。</div>';
+                    foot.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;line-height:1.7;text-align:center;width:100%;">👆 先选自由模式或生存模式开局，再回来买产业。</div>';
                 } else if (state.mode === "survival") {
                     foot.innerHTML = '<div style="font-size:11.5px;color:#94a3b8;line-height:1.7;text-align:center;width:100%;">💀 生存模式：生意跟着【⏭ 下一天】结算，达标进下一天时收益自动到账。</div>';
                 } else {
